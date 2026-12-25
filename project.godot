@@ -14,6 +14,11 @@ config/name="Master Mind"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+EventBus="*res://events/event_bus.gd"
+GameData="*res://data/game_data.gd"
+
 [display]
 
 window/stretch/mode="canvas_items"

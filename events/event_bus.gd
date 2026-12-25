@@ -1,0 +1,27 @@
+extends Node
+## Autoload "EventBus". The shared signal contract between systems.
+## It holds no game state: the system that owns a value emits the change,
+## and listeners connect here instead of referencing each other.
+
+enum Phase { SHOP, COMBAT, RESULT }
+
+@warning_ignore_start("unused_signal")
+
+# Phases (emitter: round flow state machine)
+signal phase_changed(previous: Phase, current: Phase)
+
+# Economy (emitter: whatever owns the gold total)
+signal gold_changed(previous: int, current: int)
+
+# Merging (emitter: merge system). new_star is the resulting tier.
+signal units_merged(troop_id: String, new_star: int, result_unit: Node)
+
+# Tile selection (emitter: board). Coordinates match the data files.
+signal tile_selected(tile: Vector2i)
+signal tile_deselected()
+
+# Combat turns (emitter: combat controller). turn_number starts at 1.
+signal combat_started(stage_id: String)
+signal turn_started(unit: Node, turn_number: int)
+signal turn_ended(unit: Node, turn_number: int)
+signal combat_ended(player_won: bool)

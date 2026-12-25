@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://synergies/synergy_tracker/synergy_tracker.gd" id="1_script"]
+
+[node name="SynergyTracker" type="Node"]
+script = ExtResource("1_script")
