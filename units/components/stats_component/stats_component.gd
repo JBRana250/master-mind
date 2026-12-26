@@ -133,4 +133,3 @@ func _recompute_effective_stats(refill_hp: bool) -> void:
 		hp = clampi(hp + maxi(0, delta), 1, max_hp)
 	stats_changed.emit()
 	hp_changed.emit(hp, max_hp)
-

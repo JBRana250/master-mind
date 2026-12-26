@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://xj2lwutnilme" path="res://units/components/sprite_display/sprite_display.gd" id="1_sprite_script"]
 [ext_resource type="Texture2D" uid="uid://b28gyuhfh13uq" path="res://assets/troops/pawn/pawn.svg" id="2_3gau8"]
 
+[ext_resource type="Script" path="res://units/components/sprite_display/health_ring.gd" id="3_ring"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
 transparency = 1
 shading_mode = 0
@@ -13,6 +15,10 @@ top_radius = 0.34
 bottom_radius = 0.34
 height = 0.01
 radial_segments = 24
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_hp"]
+resource_local_to_scene = true
+viewport_path = NodePath("HpViewport")
 
 [node name="SpriteDisplay" type="Node3D" unique_id=957177548]
 script = ExtResource("1_sprite_script")
@@ -27,6 +33,7 @@ mesh = SubResource("CylinderMesh_shadow")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
 modulate = Color(0.95, 0.98, 1, 1)
 pixel_size = 0.0044
+render_priority = 2
 billboard = 2
 texture = ExtResource("2_3gau8")
 
@@ -40,13 +47,21 @@ text = "★"
 font_size = 42
 outline_size = 10
 
-[node name="HpLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
-billboard = 2
-render_priority = 2
-modulate = Color(0.84, 0.98, 0.84, 0.96)
-outline_modulate = Color(0.06, 0.08, 0.12, 0.96)
-text = "100/100"
-font_size = 24
-outline_size = 8
+[node name="HpViewport" type="SubViewport" parent="."]
+transparent_bg = true
+size = Vector2i(256, 256)
+render_target_update_mode = 4
+disable_3d = true
 
+[node name="HealthRing" type="Control" parent="HpViewport"]
+offset_right = 256.0
+offset_bottom = 256.0
+mouse_filter = 2
+script = ExtResource("3_ring")
+
+[node name="HpBarSprite" type="Sprite3D" parent="."]
+position = Vector3(0, 0.065, 0)
+rotation = Vector3(-1.5707963, 0, 0)
+pixel_size = 0.0035
+render_priority = 1
+texture = SubResource("ViewportTexture_hp")
