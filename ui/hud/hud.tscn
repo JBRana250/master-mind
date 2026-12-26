@@ -2,5 +2,87 @@
 
 [ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_script"]
 
-[node name="Hud" type="Control"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
+bg_color = Color(0.07, 0.09, 0.14, 0.88)
+border_width_bottom = 1
+border_color = Color(0.24, 0.3, 0.4, 0.75)
+
+[node name="Hud" type="Control" node_paths=PackedStringArray("phase_label", "gold_label", "counts_label", "status_label", "reposition_button", "deployment_button", "shop_level_button")]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 46.0
+grow_horizontal = 2
 script = ExtResource("1_script")
+phase_label = NodePath("PanelContainer/MarginContainer/Row/PhaseLabel")
+gold_label = NodePath("PanelContainer/MarginContainer/Row/GoldLabel")
+counts_label = NodePath("PanelContainer/MarginContainer/Row/CountsLabel")
+status_label = NodePath("PanelContainer/MarginContainer/Row/StatusLabel")
+reposition_button = NodePath("PanelContainer/MarginContainer/Row/RepositionButton")
+deployment_button = NodePath("PanelContainer/MarginContainer/Row/DeploymentButton")
+shop_level_button = NodePath("PanelContainer/MarginContainer/Row/ShopLevelButton")
+
+[node name="PanelContainer" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="Row" type="HBoxContainer" parent="PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PhaseLabel" type="Label" parent="PanelContainer/MarginContainer/Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Phase: SHOP"
+
+[node name="GoldLabel" type="Label" parent="PanelContainer/MarginContainer/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.8, 0.24, 1)
+theme_override_font_sizes/font_size = 13
+text = "Gold: 10g"
+
+[node name="CountsLabel" type="Label" parent="PanelContainer/MarginContainer/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.96, 1)
+theme_override_font_sizes/font_size = 12
+text = "Board: 5 · Bench: 0/8"
+
+[node name="StatusLabel" type="Label" parent="PanelContainer/MarginContainer/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "Ready"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="ShopLevelButton" type="Button" parent="PanelContainer/MarginContainer/Row"]
+custom_minimum_size = Vector2(90, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Shop Lv: 1"
+
+[node name="RepositionButton" type="Button" parent="PanelContainer/MarginContainer/Row"]
+custom_minimum_size = Vector2(118, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+text = "Reposition: Off"
+
+[node name="DeploymentButton" type="Button" parent="PanelContainer/MarginContainer/Row"]
+custom_minimum_size = Vector2(122, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Deployment: On"

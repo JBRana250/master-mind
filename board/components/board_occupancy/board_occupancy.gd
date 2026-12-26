@@ -4,6 +4,8 @@ extends Node3D
 ## and explicit move reservations so async unit animations cannot desync grid state.
 
 signal occupancy_changed(tile: Vector2i, unit: BaseUnit)
+signal unit_placed(unit: BaseUnit, tile: Vector2i)
+signal unit_removed(unit: BaseUnit, tile: Vector2i)
 signal move_reserved(unit: BaseUnit, target_tile: Vector2i)
 signal move_committed(unit: BaseUnit, target_tile: Vector2i)
 signal move_cancelled(unit: BaseUnit, target_tile: Vector2i)
@@ -71,6 +73,23 @@ func get_unit_tile(unit: BaseUnit) -> Variant:
 	return _unit_tiles.get(unit, null)
 
 
+func get_all_units() -> Array[BaseUnit]:
+	var result: Array[BaseUnit] = []
+	for key in _unit_tiles.keys():
+		var unit := key as BaseUnit
+		if unit != null and is_instance_valid(unit):
+			result.append(unit)
+	return result
+
+
+func get_player_units() -> Array[BaseUnit]:
+	var result: Array[BaseUnit] = []
+	for unit in get_all_units():
+		if unit.is_player():
+			result.append(unit)
+	return result
+
+
 func is_in_bounds(tile: Vector2i) -> bool:
 	return tile.x >= 0 and tile.x < board_size.x and tile.y >= 0 and tile.y < board_size.y
 
@@ -109,6 +128,7 @@ func register_unit(unit: BaseUnit, tile: Vector2i, snap_to_world: bool = true) -
 		return false
 
 	var prev_tile = _unit_tiles.get(unit, null)
+	var is_new_placement := not (prev_tile is Vector2i)
 	if prev_tile is Vector2i and prev_tile != tile and _units_by_tile.get(prev_tile, null) == unit:
 		_units_by_tile.erase(prev_tile)
 		occupancy_changed.emit(prev_tile, null)
@@ -117,10 +137,13 @@ func register_unit(unit: BaseUnit, tile: Vector2i, snap_to_world: bool = true) -
 	_units_by_tile[tile] = unit
 	_unit_tiles[unit] = tile
 	unit.grid_pos = tile
+	unit.visible = true
 	if snap_to_world:
 		unit.global_position = tile_to_world(tile)
 	_connect_unit_signals(unit)
 	occupancy_changed.emit(tile, unit)
+	if is_new_placement or prev_tile != tile:
+		unit_placed.emit(unit, tile)
 	return true
 
 
@@ -134,6 +157,7 @@ func unregister_unit(unit: BaseUnit) -> void:
 	if prev_tile is Vector2i and _units_by_tile.get(prev_tile, null) == unit:
 		_units_by_tile.erase(prev_tile)
 		occupancy_changed.emit(prev_tile, null)
+		unit_removed.emit(unit, prev_tile)
 
 
 func reserve_move(unit: BaseUnit, target_tile: Vector2i) -> bool:

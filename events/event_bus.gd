@@ -20,6 +20,10 @@ signal units_merged(troop_id: String, new_star: int, result_unit: Node)
 signal tile_selected(tile: Vector2i)
 signal tile_deselected()
 
+# Placement (emitter: board / shop-phase coordinator).
+signal unit_placed(unit: Node, tile: Vector2i)
+signal unit_removed(unit: Node, tile: Vector2i)
+
 # Combat turns (emitter: combat controller). turn_number starts at 1.
 signal combat_started(stage_id: String)
 signal turn_started(unit: Node, turn_number: int)
