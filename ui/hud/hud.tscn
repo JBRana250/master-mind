@@ -28,7 +28,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "deployment_button", "stage_label", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,7 +39,11 @@ mouse_filter = 2
 script = ExtResource("1_script")
 phase_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel")
 gold_label = NodePath("VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel")
-deployment_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/DeploymentButton")
+auto_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/AutoButton")
+speed_1x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed1xButton")
+speed_2x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed2xButton")
+speed_4x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed4xButton")
+speed_8x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed8xButton")
 stage_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel")
 fight_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton")
 pass_turn_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton")
@@ -99,17 +103,54 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Pass Turn"
 
+[node name="AutoButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+visible = false
+custom_minimum_size = Vector2(86, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "Auto: Off"
+
+[node name="SpeedLabel" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(38, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 12
+text = "Speed"
+
+[node name="Speed1xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "1x"
+
+[node name="Speed2xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "2x"
+
+[node name="Speed4xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "4x"
+
+[node name="Speed8xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "8x"
+
 [node name="FightButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1261793396]
 custom_minimum_size = Vector2(124, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Start Combat"
-
-[node name="DeploymentButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=69645607]
-custom_minimum_size = Vector2(122, 28)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Deployment: On"
 
 [node name="TurnQueueStrip" parent="VBoxContainer" unique_id=497576305 instance=ExtResource("2_e0nub")]
 visible = false

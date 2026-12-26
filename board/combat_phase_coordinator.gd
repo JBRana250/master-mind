@@ -62,6 +62,10 @@ func _on_pass_turn_pressed() -> void:
 		combat_controller.pass_active_turn()
 
 
+func _on_auto_play_toggled(enabled: bool) -> void:
+	combat_controller.set_auto_play_enabled(enabled)
+
+
 func _on_enter_prep() -> void:
 	synergy_tracker.set_locked(false)
 	synergy_tracker.recompute(true)
@@ -208,6 +212,7 @@ func _connect_signals() -> void:
 	if hud != null:
 		hud.fight_pressed.connect(_on_fight_pressed)
 		hud.pass_turn_pressed.connect(_on_pass_turn_pressed)
+		hud.auto_play_toggled.connect(_on_auto_play_toggled)
 
 
 func _resolve_fallback_nodes() -> void:

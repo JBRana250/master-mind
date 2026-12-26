@@ -87,7 +87,6 @@ func _sync_hud() -> void:
 	#	bench.occupancy.get_slot_count()
 	#)
 	#hud.set_shop_level_text(shop.offer_state.get_shop_level())
-	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
 
 
 func _set_feedback(message: String) -> void:
@@ -102,7 +101,6 @@ func _connect_signals() -> void:
 	bench.slot_activated.connect(_on_bench_slot_activated)
 	board.occupancy.unit_placed.connect(_on_board_unit_placed)
 	board.occupancy.unit_removed.connect(_on_board_unit_removed)
-	board.highlighter.deployment_visibility_changed.connect(_on_deployment_visibility_changed)
 	merge_service.units_merged.connect(_on_units_merged)
 	merge_service.status_reported.connect(_set_feedback)
 	merge_service.roster_changed.connect(_sync_hud)
@@ -118,7 +116,6 @@ func _connect_signals() -> void:
 		board.board_input.shop_action_activated.connect(shop.trigger_action)
 		board.board_input.extension_unhovered.connect(_on_extension_unhovered)
 	if hud != null:
-		hud.toggle_deployment_pressed.connect(board.highlighter.toggle_deployment_visible)
 		hud.cycle_shop_level_pressed.connect(_on_cycle_shop_level)
 
 
@@ -156,11 +153,6 @@ func _on_board_unit_removed(unit: BaseUnit, tile: Vector2i) -> void:
 
 func _on_units_merged(troop_id: String, new_star: int, survivor: BaseUnit) -> void:
 	EventBus.units_merged.emit(troop_id, new_star, survivor)
-
-
-func _on_deployment_visibility_changed(is_visible: bool) -> void:
-	if hud != null:
-		hud.set_deployment_visible(is_visible)
 
 
 func _on_cycle_shop_level() -> void:

@@ -28,6 +28,7 @@ var _active_unit: BaseUnit = null
 var _active_moves: Array[Vector2i] = []
 var _active_captures: Array[Vector2i] = []
 var _is_active: bool = false
+var _auto_play_enabled: bool = false
 
 
 func setup(target_board: Board) -> void:
@@ -42,6 +43,42 @@ func setup(target_board: Board) -> void:
 
 func is_combat_active() -> bool:
 	return _is_active
+
+
+func set_auto_play_enabled(enabled: bool) -> void:
+	_auto_play_enabled = enabled
+
+
+func is_auto_play_enabled() -> bool:
+	return _auto_play_enabled
+
+
+func execute_auto_player_action() -> void:
+	if state_machine.current_state_name != &"PlayerTurn" or _active_unit == null or not _active_unit.is_player():
+		return
+	var opponents: Array[BaseUnit] = []
+	for unit in _get_alive_board_units():
+		if not unit.is_player():
+			opponents.append(unit)
+	var origin := _get_unit_tile(_active_unit)
+	var decision := EnemyAI.choose_action(
+		_active_unit, origin, _stage_type, opponents,
+		board.occupancy.is_in_bounds, board.occupancy.get_unit_at, board.occupancy.is_tile_reserved
+	)
+	var action_kind: StringName = decision.get("action", &"wait")
+	var target_tile: Vector2i = decision.get("target_tile", origin)
+	if action_kind == &"attack":
+		action_runner.dispatch_attack(_active_unit, target_tile)
+	elif action_kind == &"move":
+		if not action_runner.dispatch_move(_active_unit, target_tile):
+			pass_active_turn()
+			return
+	else:
+		pass_active_turn()
+		return
+	state_machine.transition_to(&"ResolvingAction", {
+		"action": action_kind, "unit": _active_unit, "target_tile": target_tile
+	})
 
 
 func start_combat(stage_def: Dictionary = {}) -> bool:
