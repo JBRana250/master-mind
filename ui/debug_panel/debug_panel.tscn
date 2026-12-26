@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://b2whk4efbri48"]
+
+[ext_resource type="Script" uid="uid://bn6m21kkf1ovq" path="res://ui/debug_panel/debug_panel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.08, 0.1, 0.15, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.98, 0.78, 0.22, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="DebugPanel" type="Control" unique_id=438560167 node_paths=PackedStringArray("gold_10_button", "gold_50_button", "spawn_pawn_button", "spawn_knight_button", "spawn_bishop_button", "spawn_rook_button", "jump_regular_button", "jump_elite_button", "jump_boss_button")]
+visible = false
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -176.0
+offset_right = 276.0
+offset_bottom = -12.0
+grow_vertical = 0
+script = ExtResource("1_script")
+gold_10_button = NodePath("PanelContainer/MarginContainer/VBox/GoldRow/Gold10Button")
+gold_50_button = NodePath("PanelContainer/MarginContainer/VBox/GoldRow/Gold50Button")
+spawn_pawn_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnPawnButton")
+spawn_knight_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnKnightButton")
+spawn_bishop_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnBishopButton")
+spawn_rook_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnRookButton")
+jump_regular_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpRegularButton")
+jump_elite_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpEliteButton")
+jump_boss_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpBossButton")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=2055555530]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=343567685]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=938135585]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="PanelContainer/MarginContainer/VBox" unique_id=240843069]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
+theme_override_font_sizes/font_size = 12
+text = "DEBUG PANEL (Editor Toggle)"
+
+[node name="GoldRow" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox" unique_id=2093751707]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Gold10Button" type="Button" parent="PanelContainer/MarginContainer/VBox/GoldRow" unique_id=1720446987]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "+10g"
+
+[node name="Gold50Button" type="Button" parent="PanelContainer/MarginContainer/VBox/GoldRow" unique_id=2112722763]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "+50g"
+
+[node name="SpawnGrid" type="GridContainer" parent="PanelContainer/MarginContainer/VBox" unique_id=630257445]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="SpawnPawnButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid" unique_id=865078325]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn Pawn"
+
+[node name="SpawnKnightButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid" unique_id=218465105]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn Knight"
+
+[node name="SpawnBishopButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid" unique_id=602809200]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn Bishop"
+
+[node name="SpawnRookButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid" unique_id=521227704]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn Rook"
+
+[node name="StageRow" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox" unique_id=54498537]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="JumpRegularButton" type="Button" parent="PanelContainer/MarginContainer/VBox/StageRow" unique_id=812867388]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Regular"
+
+[node name="JumpEliteButton" type="Button" parent="PanelContainer/MarginContainer/VBox/StageRow" unique_id=6562072]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Elite"
+
+[node name="JumpBossButton" type="Button" parent="PanelContainer/MarginContainer/VBox/StageRow" unique_id=498279262]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "Boss"

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board/components/round_state_machine/round_state_machine.gd" id="1_rsm"]
+[ext_resource type="Script" path="res://board/components/round_state_machine/states/prep_state.gd" id="2_prep"]
+[ext_resource type="Script" path="res://board/components/round_state_machine/states/combat_state.gd" id="3_combat"]
+[ext_resource type="Script" path="res://board/components/round_state_machine/states/victory_state.gd" id="4_victory"]
+[ext_resource type="Script" path="res://board/components/round_state_machine/states/defeat_state.gd" id="5_defeat"]
+[ext_resource type="Script" path="res://board/components/round_state_machine/states/next_stage_state.gd" id="6_next_stage"]
+
+[node name="RoundStateMachine" type="Node"]
+script = ExtResource("1_rsm")
+initial_state = NodePath("Prep")
+
+[node name="Prep" type="Node" parent="."]
+script = ExtResource("2_prep")
+
+[node name="Combat" type="Node" parent="."]
+script = ExtResource("3_combat")
+
+[node name="Victory" type="Node" parent="."]
+script = ExtResource("4_victory")
+
+[node name="Defeat" type="Node" parent="."]
+script = ExtResource("5_defeat")
+
+[node name="NextStage" type="Node" parent="."]
+script = ExtResource("6_next_stage")

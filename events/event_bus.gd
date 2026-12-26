@@ -39,4 +39,6 @@ signal unit_defeated(unit: Node, tile: Vector2i)
 
 # Stages (emitter: stage / combat coordinator)
 signal stage_changed(stage_id: String, stage_type: String)
+signal stage_cleared(stage_id: String, stage_type: String, reward_gold: int)
+
 

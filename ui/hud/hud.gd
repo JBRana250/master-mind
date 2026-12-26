@@ -90,10 +90,12 @@ func set_stage_info(stage_def: Dictionary, stage_index: int, total_stages: int) 
 	stage_button.text = "Stage %d/%d: %s [%s]" % [stage_index + 1, maxi(1, total_stages), stage_name, stage_type]
 
 
-func set_combat_ui_state(phase_name: String, is_player_turn: bool) -> void:
-	var in_shop := phase_name == "SHOP"
+func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label: String = "") -> void:
+	var in_shop := phase_name == "SHOP" or phase_name == "PREP"
 	var in_combat := phase_name == "COMBAT"
-	var in_result := phase_name == "RESULT"
+	var in_victory := phase_name == "VICTORY"
+	var in_defeat := phase_name == "DEFEAT"
+	var in_result := phase_name == "RESULT" or in_victory or in_defeat
 	if shop_level_button != null:
 		shop_level_button.disabled = not in_shop
 	if reposition_button != null:
@@ -104,13 +106,18 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool) -> void:
 		pass_turn_button.visible = in_combat and is_player_turn
 	if fight_button != null:
 		if in_shop:
-			fight_button.text = "Start Combat"
+			fight_button.text = action_label if not action_label.is_empty() else "Start Combat"
 			fight_button.disabled = false
 		elif in_combat:
-			fight_button.text = "In Combat..."
+			fight_button.text = action_label if not action_label.is_empty() else "In Combat..."
 			fight_button.disabled = true
 		elif in_result:
-			fight_button.text = "Return to Shop"
+			var fallback_text := "Return to Shop"
+			if in_victory:
+				fallback_text = "Next Stage"
+			elif in_defeat:
+				fallback_text = "Retry Stage"
+			fight_button.text = action_label if not action_label.is_empty() else fallback_text
 			fight_button.disabled = false
 
 
