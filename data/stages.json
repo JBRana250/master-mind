@@ -1,9 +1,12 @@
 {
-	"board": {"width": 8, "height": 8},
+	"board": {
+		"width": 8,
+		"height": 8
+	},
 	"stages": [
 		{
 			"id": "stage_01_regular",
-			"name": "Skirmish",
+			"name": "Beginner Skirmish",
 			"type": "regular",
 			"gold_reward": 5,
 			"enemies": [
@@ -21,14 +24,6 @@
 					"tile": [
 						5,
 						6
-					]
-				},
-				{
-					"troop_id": "knight",
-					"star": 1,
-					"tile": [
-						4,
-						7
 					]
 				}
 			]

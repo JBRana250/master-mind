@@ -23,9 +23,9 @@ signal defeated()
 			else:
 				stats_changed.emit()
 
-@export var max_hp: int = 100
-@export var hp: int = 100
-@export var attack: int = 20
+@export var max_hp: int = 3
+@export var hp: int = 3
+@export var attack: int = 1
 @export var agility: int = 4
 
 var display_name: String = "Unit"
@@ -33,8 +33,8 @@ var cost: int = 1
 var tags: Array[String] = []
 var movement: Dictionary = {}
 
-var _base_max_hp: int = 100
-var _base_attack: int = 20
+var _base_max_hp: int = 3
+var _base_attack: int = 1
 var _base_agility: int = 4
 var _hp_add: float = 0.0
 var _hp_mult: float = 1.0
@@ -123,7 +123,7 @@ func is_alive() -> bool:
 
 func _recompute_effective_stats(refill_hp: bool) -> void:
 	var prev_max_hp := max_hp
-	max_hp = maxi(1, roundi((float(_base_max_hp) + _hp_add) * _hp_mult))
+	max_hp = clampi(roundi((float(_base_max_hp) + _hp_add) * _hp_mult), 1, 10)
 	attack = maxi(1, roundi((float(_base_attack) + _atk_add) * _atk_mult))
 	agility = maxi(1, roundi((float(_base_agility) + _agi_add) * _agi_mult))
 	if refill_hp:

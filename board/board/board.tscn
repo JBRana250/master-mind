@@ -981,28 +981,6 @@ grid_pos = Vector2i(5, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, 3.5)
 grid_pos = Vector2i(3, 0)
 
-[node name="EnemyPawn" parent="Units" unique_id=133158134 instance=ExtResource("5_pawn_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, -0.5)
-team = 1
-grid_pos = Vector2i(3, 4)
-
-[node name="EnemyKnight" parent="Units" unique_id=1225170835 instance=ExtResource("6_knight_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, -1.5)
-team = 1
-grid_pos = Vector2i(5, 5)
-
-[node name="EnemyBishop" parent="Units" unique_id=248086321 instance=ExtResource("7_bishop_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, -2.5)
-team = 1
-star = 2
-grid_pos = Vector2i(2, 6)
-
-[node name="EnemyRook" parent="Units" unique_id=226734622 instance=ExtResource("8_rook_scene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, -3.5)
-team = 1
-star = 3
-grid_pos = Vector2i(4, 7)
-
 [node name="Components" type="Node3D" parent="." unique_id=1922002742]
 
 [node name="BoardHighlighter" parent="Components" unique_id=1275955568 instance=ExtResource("9_board_highlighter")]

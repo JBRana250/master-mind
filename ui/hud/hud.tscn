@@ -86,7 +86,7 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(215, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Stage 1/3: Skirmish [REGULAR]"
+text = "Stage 1/3: Beginner Skirmish [REGULAR]"
 
 [node name="Control" type="Control" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=940047501]
 layout_mode = 2

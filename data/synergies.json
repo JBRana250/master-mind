@@ -58,7 +58,7 @@
 						{
 							"stat": "hp",
 							"op": "add",
-							"value": 30
+							"value": 1
 						}
 					]
 				}

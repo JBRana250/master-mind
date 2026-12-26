@@ -17,6 +17,7 @@ func setup(target_board: Board) -> void:
 	board = target_board
 	_load_stages()
 	if not _stages.is_empty():
+		spawn_current_enemies()
 		stage_changed.emit(get_current_stage(), _current_index, _stages.size())
 
 
