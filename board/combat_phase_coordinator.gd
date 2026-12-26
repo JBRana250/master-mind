@@ -5,14 +5,16 @@ extends Node
 ## Drives Prep -> Combat -> Victory/Defeat -> NextStage -> Prep flow.
 
 @export_group("Scene References")
-@export var board: Board
-@export var shop: Shop
-@export var shop_coordinator: ShopPhaseCoordinator
-@export var combat_controller: CombatController
-@export var synergy_tracker: SynergyTracker
-@export var stage_manager: StageManager
 @export var round_state_machine: RoundStateMachine
-@export var hud: Hud
+
+# Cross-system references, injected by Main through setup().
+var board: Board
+var shop: Shop
+var shop_coordinator: ShopPhaseCoordinator
+var combat_controller: CombatController
+var synergy_tracker: SynergyTracker
+var stage_manager: StageManager
+var hud: Hud
 
 var _phase: EventBus.Phase = EventBus.Phase.SHOP
 var _player_snapshot: Array[Dictionary] = []
@@ -20,7 +22,22 @@ var _pending_prep_status: bool = false
 var _initialized: bool = false
 
 
-func _ready() -> void:
+func setup(
+	target_board: Board,
+	target_shop: Shop,
+	target_shop_coordinator: ShopPhaseCoordinator,
+	target_combat_controller: CombatController,
+	target_synergy_tracker: SynergyTracker,
+	target_stage_manager: StageManager,
+	target_hud: Hud
+) -> void:
+	board = target_board
+	shop = target_shop
+	shop_coordinator = target_shop_coordinator
+	combat_controller = target_combat_controller
+	synergy_tracker = target_synergy_tracker
+	stage_manager = target_stage_manager
+	hud = target_hud
 	_resolve_fallback_nodes()
 	if not _validate_wiring():
 		return
@@ -53,10 +70,10 @@ func _on_enter_prep() -> void:
 	board.highlighter.set_deployment_visible(true)
 	_set_phase(EventBus.Phase.SHOP, "Preparation")
 
-	if hud.turn_queue_strip != null:
-		hud.turn_queue_strip.clear_queue()
 	if hud == null:
 		return
+	if hud.turn_queue_strip != null:
+		hud.turn_queue_strip.clear_queue()
 	hud.set_synergies(synergy_tracker.get_snapshot())
 	hud.set_stage_info(
 		stage_manager.get_current_stage(),
@@ -68,7 +85,7 @@ func _on_enter_prep() -> void:
 	if _pending_prep_status and _initialized:
 		_pending_prep_status = false
 		var stage_def := stage_manager.get_current_stage()
-		hud.set_status("Prep phase — next up: %s [%s]." % [
+		shop.set_status("Prep phase — next up: %s [%s]." % [
 			str(stage_def.get("name", "")),
 			str(stage_def.get("type", "regular")).to_upper(),
 		])
@@ -108,9 +125,7 @@ func _on_enter_victory(reward_gold: int) -> void:
 	var stage_def := stage_manager.get_current_stage()
 	var stage_id := str(stage_def.get("id", ""))
 	var stage_type := str(stage_def.get("type", "regular"))
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("stage_cleared", stage_id, stage_type, reward_gold)
+	EventBus.stage_cleared.emit(stage_id, stage_type, reward_gold)
 
 	_set_phase(EventBus.Phase.RESULT, "Victory")
 	if hud == null:
@@ -129,6 +144,8 @@ func _on_enter_defeat() -> void:
 
 func _on_enter_next_stage(player_won: bool) -> void:
 	combat_controller.end_and_reset()
+	# Surviving enemies may stand on the squad's start tiles; remove them first.
+	stage_manager.clear_enemies()
 	RosterSnapshot.restore_player_units(board, _player_snapshot)
 	if player_won:
 		if stage_manager.has_next_stage():
@@ -155,22 +172,20 @@ func _on_combat_ended(player_won: bool, reward_gold: int) -> void:
 func _on_synergies_updated(snapshot: Array[Dictionary]) -> void:
 	if hud != null:
 		hud.set_synergies(snapshot)
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("synergies_updated", snapshot)
+	EventBus.synergies_updated.emit(snapshot)
 
 
 func _on_stage_changed(stage_def: Dictionary, stage_index: int, total_stages: int) -> void:
 	if hud != null:
 		hud.set_stage_info(stage_def, stage_index, total_stages)
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("stage_changed", str(stage_def.get("id", "")), str(stage_def.get("type", "regular")))
+	EventBus.stage_changed.emit(str(stage_def.get("id", "")), str(stage_def.get("type", "regular")))
 
 
 func _on_queue_updated(upcoming: Array, active_unit: BaseUnit, round_num: int, turn_num: int) -> void:
 	if hud.turn_queue_strip != null:
-		hud.turn_queue_strip.update_queue(upcoming, active_unit, round_num, turn_num)
+		var typed_upcoming: Array[BaseUnit] = []
+		typed_upcoming.assign(upcoming)
+		hud.turn_queue_strip.update_queue(typed_upcoming, active_unit, round_num, turn_num)
 
 
 func _set_phase(next_phase: EventBus.Phase, label: String) -> void:
@@ -180,16 +195,7 @@ func _set_phase(next_phase: EventBus.Phase, label: String) -> void:
 		hud.set_phase_text(label)
 	if not _initialized or prev == _phase:
 		return
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("phase_changed", prev, _phase)
-
-func _get_bench_count() -> int:
-	return shop_coordinator.bench.occupancy.get_occupied_count() if shop_coordinator != null and shop_coordinator.bench != null else 0
-
-
-func _get_bench_cap() -> int:
-	return shop_coordinator.bench.occupancy.get_slot_count() if shop_coordinator != null and shop_coordinator.bench != null else 8
+	EventBus.phase_changed.emit(prev, _phase)
 
 
 func _connect_signals() -> void:
@@ -204,30 +210,18 @@ func _connect_signals() -> void:
 
 
 func _resolve_fallback_nodes() -> void:
-	if board == null:
-		board = get_parent() as Board
-	if shop == null and board != null:
-		shop = board.get_node_or_null(^"Shop") as Shop
-	if shop_coordinator == null and board != null:
-		shop_coordinator = board.get_node_or_null(^"ShopPhaseCoordinator") as ShopPhaseCoordinator
-	if combat_controller == null and board != null:
-		combat_controller = board.get_node_or_null(^"CombatController") as CombatController
-	if synergy_tracker == null and board != null:
-		synergy_tracker = board.get_node_or_null(^"SynergyTracker") as SynergyTracker
-	if stage_manager == null and board != null:
-		stage_manager = board.get_node_or_null(^"Stage") as StageManager
 	if round_state_machine == null:
 		round_state_machine = get_node_or_null(^"Components/RoundStateMachine") as RoundStateMachine
-	if hud == null and board != null:
-		hud = board.get_node_or_null(^"UILayer/Hud") as Hud
-	if hud.turn_queue_strip == null and board != null:
-		hud.turn_queue_strip = board.get_node_or_null(^"UILayer/TurnQueueStrip") as TurnQueueStrip
 
 
 func _validate_wiring() -> bool:
 	var missing: Array[String] = []
 	if board == null:
 		missing.append("Board")
+	if shop == null:
+		missing.append("Shop")
+	if hud == null:
+		missing.append("Hud")
 	if combat_controller == null:
 		missing.append("CombatController")
 	if synergy_tracker == null:

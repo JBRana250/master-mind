@@ -13,6 +13,12 @@ signal phase_changed(previous: Phase, current: Phase)
 # Economy (emitter: whatever owns the gold total)
 signal gold_changed(previous: int, current: int)
 
+# Shop (emitter: Main)
+signal offer_purchased(slot_index: int, troop_def: Dictionary)
+
+# Committed board moves (emitter: Main)
+signal move_committed(unit: Node, tile: Vector2i)
+
 # Merging (emitter: merge system). new_star is the resulting tier.
 signal units_merged(troop_id: String, new_star: int, result_unit: Node)
 

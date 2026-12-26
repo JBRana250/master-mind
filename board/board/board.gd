@@ -83,27 +83,12 @@ func _validate_wiring() -> bool:
 
 	var msg := "Board missing required nodes: %s" % ", ".join(missing)
 	push_error(msg)
-	assert(false, msg)
 	return false
 
 
 func _connect_signals() -> void:
-	selection_controller.tile_selected.connect(_emit_tile_selected)
-	selection_controller.tile_deselected.connect(_emit_tile_deselected)
 	board_input.tile_hovered.connect(highlighter.set_hovered_tile)
 	board_input.tile_unhovered.connect(highlighter.clear_hover)
 	board_input.tile_activated.connect(selection_controller.activate_tile)
 	board_input.cancel_requested.connect(selection_controller.deselect_current)
 	board_input.toggle_deployment_requested.connect(highlighter.toggle_deployment_visible)
-
-
-func _emit_tile_selected(tile: Vector2i) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("tile_selected", tile)
-
-
-func _emit_tile_deselected() -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("tile_deselected")

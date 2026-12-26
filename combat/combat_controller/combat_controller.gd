@@ -14,9 +14,11 @@ signal status_changed(message: String)
 signal combat_state_changed(previous: StringName, current: StringName)
 
 @export_group("Scene References")
-@export var board: Board
 @export var state_machine: CombatStateMachine
 @export var action_runner: CombatActionRunner
+
+# Injected by Main through setup().
+var board: Board
 
 var _stage_type: String = "regular"
 var _stage_id: String = ""
@@ -28,7 +30,8 @@ var _active_captures: Array[Vector2i] = []
 var _is_active: bool = false
 
 
-func _ready() -> void:
+func setup(target_board: Board) -> void:
+	board = target_board
 	_resolve_fallback_nodes()
 	if not _validate_wiring():
 		return
@@ -278,7 +281,6 @@ func _emit_bus(signal_name: StringName, args: Array) -> void:
 
 
 func _resolve_fallback_nodes() -> void:
-	if board == null: board = get_parent() as Board
 	if state_machine == null: state_machine = get_node_or_null(^"Components/CombatStateMachine") as CombatStateMachine
 	if action_runner == null: action_runner = get_node_or_null(^"Components/CombatActionRunner") as CombatActionRunner
 

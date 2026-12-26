@@ -4,19 +4,32 @@ extends Node
 ## (ShopMergeService, BenchBoardTransfer).
 
 @export_group("Scene References")
-@export var board: Board
-@export var shop: Shop
-@export var bench: Bench
-@export var hud: Hud
-@export var bench_units_root: Node3D
 @export var merge_service: ShopMergeService
 @export var transfer_service: BenchBoardTransfer
+
+# Cross-system references, injected by Main through setup().
+var board: Board
+var shop: Shop
+var bench: Bench
+var hud: Hud
+var bench_units_root: Node3D
 
 var _phase_locked: bool = false
 var _suppress_board_event_bus: bool = false
 
 
-func _ready() -> void:
+func setup(
+	target_board: Board,
+	target_shop: Shop,
+	target_bench: Bench,
+	target_hud: Hud,
+	target_bench_units_root: Node3D
+) -> void:
+	board = target_board
+	shop = target_shop
+	bench = target_bench
+	hud = target_hud
+	bench_units_root = target_bench_units_root
 	_resolve_fallback_nodes()
 	if not _validate_wiring():
 		return
@@ -26,7 +39,14 @@ func _ready() -> void:
 	shop.set_external_purchase_handler_enabled(true)
 	board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
 	_sync_hud()
-	_emit_event_bus("phase_changed", [EventBus.Phase.SHOP, EventBus.Phase.SHOP])
+	_announce_initial_placements()
+	EventBus.phase_changed.emit(EventBus.Phase.SHOP, EventBus.Phase.SHOP)
+
+
+## Units authored in board.tscn register before this node connects.
+func _announce_initial_placements() -> void:
+	for unit in board.occupancy.get_all_units():
+		EventBus.unit_placed.emit(unit, board.occupancy.get_unit_tile(unit))
 
 
 func set_phase_locked(locked: bool) -> void:
@@ -121,8 +141,8 @@ func _on_event_suppression_changed(suppressed: bool) -> void:
 
 
 func _on_board_swap_completed(a: BaseUnit, tile_a: Vector2i, b: BaseUnit, tile_b: Vector2i) -> void:
-	_emit_event_bus("unit_placed", [a, tile_a])
-	_emit_event_bus("unit_placed", [b, tile_b])
+	EventBus.unit_placed.emit(a, tile_a)
+	EventBus.unit_placed.emit(b, tile_b)
 
 
 func _on_extension_unhovered() -> void:
@@ -135,21 +155,21 @@ func _on_extension_unhovered() -> void:
 func _on_gold_changed(previous: int, current: int) -> void:
 	if hud != null:
 		hud.set_gold(current)
-	_emit_event_bus("gold_changed", [previous, current])
+	EventBus.gold_changed.emit(previous, current)
 
 
 func _on_board_unit_placed(unit: BaseUnit, tile: Vector2i) -> void:
 	if not _suppress_board_event_bus:
-		_emit_event_bus("unit_placed", [unit, tile])
+		EventBus.unit_placed.emit(unit, tile)
 
 
 func _on_board_unit_removed(unit: BaseUnit, tile: Vector2i) -> void:
 	if not _suppress_board_event_bus:
-		_emit_event_bus("unit_removed", [unit, tile])
+		EventBus.unit_removed.emit(unit, tile)
 
 
 func _on_units_merged(troop_id: String, new_star: int, survivor: BaseUnit) -> void:
-	_emit_event_bus("units_merged", [troop_id, new_star, survivor])
+	EventBus.units_merged.emit(troop_id, new_star, survivor)
 
 
 func _on_deployment_visibility_changed(is_visible: bool) -> void:
@@ -174,28 +194,7 @@ func _on_cycle_shop_level() -> void:
 	_sync_hud()
 
 
-func _emit_event_bus(signal_name: StringName, args: Array) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus == null:
-		return
-	match args.size():
-		2: bus.emit_signal(signal_name, args[0], args[1])
-		3: bus.emit_signal(signal_name, args[0], args[1], args[2])
-
-
 func _resolve_fallback_nodes() -> void:
-	if board == null:
-		board = get_parent() as Board
-		if board == null:
-			board = get_node_or_null(^"..") as Board
-	if shop == null and board != null:
-		shop = board.get_node_or_null(^"Shop") as Shop
-	if bench == null and board != null:
-		bench = board.get_node_or_null(^"Bench") as Bench
-	if hud == null and board != null:
-		hud = board.get_node_or_null(^"UILayer/Hud") as Hud
-	if bench_units_root == null and board != null:
-		bench_units_root = board.get_node_or_null(^"BenchUnits") as Node3D
 	if merge_service == null:
 		merge_service = get_node_or_null(^"Components/ShopMergeService") as ShopMergeService
 	if transfer_service == null:

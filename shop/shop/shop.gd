@@ -128,7 +128,6 @@ func _validate_wiring() -> bool:
 
 	var msg := "Shop missing required nodes: %s" % ", ".join(missing)
 	push_error(msg)
-	assert(false, msg)
 	return false
 
 

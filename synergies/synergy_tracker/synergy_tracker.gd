@@ -5,8 +5,7 @@ extends Node
 
 signal synergies_updated(snapshot: Array[Dictionary])
 
-@export_group("Scene References")
-@export var board: Board
+var board: Board
 
 var _latest_snapshot: Array[Dictionary] = []
 var _latest_modifiers: Dictionary = {}
@@ -75,7 +74,8 @@ func _load_synergy_defs() -> Array:
 
 
 func _on_board_occupancy_changed(unit: BaseUnit, _tile: Vector2i) -> void:
-	if _locked:
+	# Units leaving the tree on shutdown still report removal; ignore it.
+	if _locked or not is_inside_tree():
 		return
 	if unit != null and unit.is_player():
 		recompute(_refill_hp_on_recompute)
