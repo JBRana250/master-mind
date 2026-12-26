@@ -9,8 +9,8 @@
 				"fortress"
 			],
 			"stats": {
-				"hp": 100,
-				"attack": 20,
+				"hp": 3,
+				"attack": 1,
 				"agility": 4
 			},
 			"movement": {
@@ -42,8 +42,8 @@
 				"mobile"
 			],
 			"stats": {
-				"hp": 130,
-				"attack": 35,
+				"hp": 4,
+				"attack": 2,
 				"agility": 7
 			},
 			"movement": {
@@ -93,8 +93,8 @@
 				"mobile"
 			],
 			"stats": {
-				"hp": 110,
-				"attack": 30,
+				"hp": 3,
+				"attack": 1,
 				"agility": 6
 			},
 			"movement": {
@@ -129,8 +129,8 @@
 				"fortress"
 			],
 			"stats": {
-				"hp": 200,
-				"attack": 40,
+				"hp": 4,
+				"attack": 2,
 				"agility": 3
 			},
 			"movement": {

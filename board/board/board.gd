@@ -7,6 +7,7 @@ extends Node3D
 signal board_ready(board: Board)
 
 @export var board_size: Vector2i = Vector2i(8, 8)
+@export_range(0, 64, 1) var max_board_units: int = 8
 @export var show_deployment_on_start: bool = true
 
 @export_group("Scene References")
@@ -18,6 +19,7 @@ signal board_ready(board: Board)
 @export var selection_controller: BoardSelectionController
 @export var camera_rig: BoardCameraRig
 @export var board_input: BoardInput
+@export var count_label: Label3D
 
 
 func _ready() -> void:
@@ -30,6 +32,7 @@ func _ready() -> void:
 	highlighter.setup(occupancy.get_tiles(), show_deployment_on_start)
 	selection_controller.setup(occupancy, highlighter)
 	board_input.setup(camera_rig.get_camera(), board_size)
+	_update_count_label()
 
 	_connect_signals()
 	board_ready.emit(self)
@@ -57,6 +60,8 @@ func _resolve_fallback_nodes() -> void:
 		camera_rig = get_node_or_null(^"BoardCameraRig") as BoardCameraRig
 	if board_input == null:
 		board_input = get_node_or_null(^"BoardInput") as BoardInput
+	if count_label == null:
+		count_label = get_node_or_null(^"BoardCountLabel") as Label3D
 
 
 func _validate_wiring() -> bool:
@@ -77,33 +82,31 @@ func _validate_wiring() -> bool:
 		missing.append("BoardCameraRig")
 	if board_input == null:
 		missing.append("BoardInput")
+	if count_label == null:
+		missing.append("BoardCountLabel")
 
 	if missing.is_empty():
 		return true
 
 	var msg := "Board missing required nodes: %s" % ", ".join(missing)
 	push_error(msg)
-	assert(false, msg)
 	return false
 
 
 func _connect_signals() -> void:
-	selection_controller.tile_selected.connect(_emit_tile_selected)
-	selection_controller.tile_deselected.connect(_emit_tile_deselected)
 	board_input.tile_hovered.connect(highlighter.set_hovered_tile)
 	board_input.tile_unhovered.connect(highlighter.clear_hover)
 	board_input.tile_activated.connect(selection_controller.activate_tile)
 	board_input.cancel_requested.connect(selection_controller.deselect_current)
 	board_input.toggle_deployment_requested.connect(highlighter.toggle_deployment_visible)
+	occupancy.occupancy_changed.connect(_on_occupancy_changed)
 
 
-func _emit_tile_selected(tile: Vector2i) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("tile_selected", tile)
+func _on_occupancy_changed(_tile: Vector2i, _unit: BaseUnit) -> void:
+	_update_count_label()
 
 
-func _emit_tile_deselected() -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("tile_deselected")
+func _update_count_label() -> void:
+	if count_label == null or occupancy == null:
+		return
+	count_label.text = "BOARD  %d/%d" % [occupancy.get_player_unit_count(), max_board_units]

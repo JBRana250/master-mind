@@ -18,12 +18,10 @@ var _unit_tiles: Dictionary = {} # BaseUnit -> Vector2i (reverse committed map)
 var _reserved_tiles: Dictionary = {} # Vector2i -> BaseUnit (in-flight destination)
 var _reserved_by_unit: Dictionary = {} # BaseUnit -> Vector2i (unit's active reservation)
 
-
 func setup(tiles_root: Node3D, units_root: Node3D, size: Vector2i) -> void:
 	board_size = size
 	register_authored_tiles(tiles_root)
 	register_authored_units(units_root)
-
 
 func register_authored_tiles(tiles_root: Node3D) -> void:
 	_tiles.clear()
@@ -88,6 +86,10 @@ func get_player_units() -> Array[BaseUnit]:
 		if unit.is_player():
 			result.append(unit)
 	return result
+
+
+func get_player_unit_count() -> int:
+	return get_player_units().size()
 
 
 func is_in_bounds(tile: Vector2i) -> bool:

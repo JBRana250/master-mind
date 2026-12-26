@@ -40,10 +40,10 @@ func update_queue(upcoming: Array[BaseUnit], active_unit: BaseUnit, round_number
 			display_list.append(unit)
 
 	for i in range(_slots.size()):
-		var panel := _slots[i]
+		var slot := _slots[i]
 		var lbl := _labels[i]
 		if i >= display_list.size():
-			panel.visible = false
+			slot.visible = false
 			continue
 		var unit := display_list[i]
 		var is_active := i == 0 and active_unit != null and unit == active_unit
@@ -52,18 +52,18 @@ func update_queue(upcoming: Array[BaseUnit], active_unit: BaseUnit, round_number
 		var short_name := unit.troop_id.substr(0, 3).capitalize()
 		lbl.text = "%s·%s%s A%d" % [side, short_name, "★".repeat(unit.star), agi]
 		if is_active:
-			panel.add_theme_stylebox_override("panel", _active_player_style if unit.is_player() else _active_enemy_style)
+			slot.add_theme_stylebox_override("panel", _active_player_style if unit.is_player() else _active_enemy_style)
 			lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.78, 1.0))
 		else:
-			panel.add_theme_stylebox_override("panel", _player_style if unit.is_player() else _enemy_style)
+			slot.add_theme_stylebox_override("panel", _player_style if unit.is_player() else _enemy_style)
 			lbl.add_theme_color_override("font_color", Color(0.9, 0.94, 0.98, 0.94))
-		panel.visible = true
+		slot.visible = true
 
 
 func clear_queue() -> void:
-	visible = false
-	for panel in _slots:
-		panel.visible = false
+	#visible = false
+	for slot in _slots:
+		slot.visible = false
 	if round_label != null:
 		round_label.text = "Queue"
 
@@ -76,10 +76,10 @@ func _cache_authored_slots() -> void:
 		return
 	for child in slots_root.get_children():
 		if child is PanelContainer:
-			var panel := child as PanelContainer
-			var lbl := panel.get_node_or_null(^"Label") as Label
+			var slot := child as PanelContainer
+			var lbl := slot.get_node_or_null(^"Label") as Label
 			if lbl != null:
-				_slots.append(panel)
+				_slots.append(slot)
 				_labels.append(lbl)
 
 

@@ -4,23 +4,25 @@ extends Node
 
 signal stage_changed(stage_def: Dictionary, stage_index: int, total_stages: int)
 
-@export_group("Scene References")
-@export var board: Board
+var board: Board
 
 var _stages: Array = []
 var _current_index: int = 0
 
+func _connect_signals() -> void:
+	EventBus.jump_to_stage.connect(select_stage_by_type)
 
 func setup(target_board: Board) -> void:
+	_connect_signals()
 	board = target_board
 	_load_stages()
 	if not _stages.is_empty():
+		spawn_current_enemies()
 		stage_changed.emit(get_current_stage(), _current_index, _stages.size())
 
 
 func get_stage_count() -> int:
 	return _stages.size()
-
 
 func get_current_index() -> int:
 	return _current_index
@@ -88,10 +90,7 @@ func spawn_current_enemies() -> bool:
 		return false
 
 	# Clear existing enemy units on board before spawning the selected encounter.
-	for unit in board.occupancy.get_all_units():
-		if unit != null and is_instance_valid(unit) and unit.is_enemy():
-			board.occupancy.unregister_unit(unit)
-			unit.queue_free()
+	clear_enemies()
 
 	for raw_enemy in stage_def.get("enemies", []):
 		if not (raw_enemy is Dictionary):
@@ -111,6 +110,15 @@ func spawn_current_enemies() -> bool:
 			push_warning("StageManager: failed to place %s at %s." % [troop_id, tile])
 			unit.queue_free()
 	return true
+
+
+func clear_enemies() -> void:
+	if board == null or board.occupancy == null:
+		return
+	for unit in board.occupancy.get_all_units():
+		if unit != null and is_instance_valid(unit) and unit.is_enemy():
+			board.occupancy.unregister_unit(unit)
+			unit.queue_free()
 
 
 func _load_stages() -> void:

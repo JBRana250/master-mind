@@ -8,6 +8,8 @@ signal slot_activated(slot_index: int)
 signal unit_placed(unit: BaseUnit, slot_index: int)
 signal unit_removed(unit: BaseUnit, slot_index: int)
 
+@export_range(0, 8, 1) var max_bench_slots: int = 8
+
 @export_group("Scene References")
 @export var slots_root: Node3D
 @export var count_label: Label3D
@@ -23,7 +25,7 @@ func _ready() -> void:
 	# Explicit init order: occupancy allocates slot storage -> view binds to authored slot nodes.
 	var slot_count := _count_authored_slots()
 	occupancy.setup(slot_count)
-	view.setup(slots_root, count_label, occupancy)
+	view.setup(slots_root, count_label, occupancy, slot_count)
 
 	_connect_signals()
 	bench_ready.emit(self)
@@ -34,7 +36,7 @@ func _count_authored_slots() -> int:
 	for child in slots_root.get_children():
 		if child is BenchSlot:
 			count += 1
-	return count
+	return mini(count, maxi(0, max_bench_slots))
 
 
 func _resolve_fallback_nodes() -> void:

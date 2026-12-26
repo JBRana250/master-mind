@@ -30,7 +30,8 @@ var _flash_tween: Tween
 
 @onready var _sprite: Sprite3D = $Sprite3D
 @onready var _star_label: Label3D = $StarLabel
-@onready var _hp_label: Label3D = get_node_or_null(^"HpLabel") as Label3D
+@onready var _hp_ring: UnitHealthRing = get_node_or_null(^"HpViewport/HealthRing") as UnitHealthRing
+@onready var _hp_bar_sprite: Sprite3D = get_node_or_null(^"HpBarSprite") as Sprite3D
 @onready var _shadow_disc: MeshInstance3D = $ShadowDisc
 
 
@@ -64,17 +65,8 @@ func set_star_level(star: int) -> void:
 
 
 func set_hp_display(current_hp: int, max_hp_value: int) -> void:
-	if _hp_label == null:
-		return
-	var safe_max := maxi(1, max_hp_value)
-	var ratio := clampf(float(current_hp) / float(safe_max), 0.0, 1.0)
-	_hp_label.text = "%d/%d" % [current_hp, safe_max]
-	if ratio > 0.6:
-		_hp_label.modulate = Color(0.68, 0.98, 0.72, 0.96)
-	elif ratio > 0.3:
-		_hp_label.modulate = Color(0.99, 0.86, 0.38, 0.96)
-	else:
-		_hp_label.modulate = Color(0.98, 0.42, 0.42, 0.98)
+	if _hp_ring != null:
+		_hp_ring.set_health(current_hp, max_hp_value)
 
 
 func set_offset_y(offset: float) -> void:
@@ -97,8 +89,6 @@ func _update_sprite_position() -> void:
 		_sprite.position.y = base_height_offset + _offset_y
 	if _star_label != null:
 		_star_label.position.y = base_height_offset + 0.62 + _offset_y
-	if _hp_label != null:
-		_hp_label.position.y = base_height_offset + 0.44 + _offset_y
 	if _shadow_disc != null:
 		var lift: float = max(0.0, _offset_y)
 		var shadow_scale: float = clampf(1.0 - lift * 1.4, 0.65, 1.0)

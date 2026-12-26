@@ -1,7 +1,7 @@
 class_name EnemyAI
 extends RefCounted
-## Pure, deterministic enemy AI turn evaluator.
-## Prioritizes lethal captures -> high-value/low-HP captures -> advancing toward nearest player unit.
+## Pure deterministic tactical evaluator shared by enemy AI and optional player auto-play.
+## Prioritizes lethal captures, then valuable low-HP targets, then advancing toward the nearest opponent.
 
 
 static func choose_action(
@@ -34,7 +34,7 @@ static func choose_action(
 		return {"action": &"attack", "target_tile": best_capture}
 
 	if not moves.is_empty():
-		var best_move := _pick_best_move(origin, moves, player_units)
+		var best_move := _pick_best_move(origin, moves, player_units, unit.is_player())
 		return {"action": &"move", "target_tile": best_move}
 
 	return fallback
@@ -80,7 +80,8 @@ static func _pick_best_capture(
 static func _pick_best_move(
 	origin: Vector2i,
 	moves: Array[Vector2i],
-	player_units: Array[BaseUnit]
+	player_units: Array[BaseUnit],
+	is_player: bool
 ) -> Vector2i:
 	var best_tile := moves[0]
 	var best_score := -999999.0
@@ -88,8 +89,9 @@ static func _pick_best_move(
 	for tile in moves:
 		var nearest_dist := _distance_to_nearest_player(tile, player_units)
 		var score := -float(nearest_dist) * 100.0
-		# Slight preference for advancing toward player side (decreasing y for enemies).
-		if tile.y < origin.y:
+		# Slight preference for advancing toward the opposing side.
+		var advances_toward_opponent := tile.y > origin.y if is_player else tile.y < origin.y
+		if advances_toward_opponent:
 			score += 10.0
 		# Prefer central columns for board presence.
 		score -= absf(float(tile.x) - 3.5) * 1.5

@@ -1,11 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d3ymujunnwhxt"]
 
-[ext_resource type="Script" path="res://ui/hud/hud.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://kfwad8vysoic" path="res://ui/hud/hud.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://be3sk7hbsp82f" path="res://ui/turn_queue/turn_queue_strip.tscn" id="2_e0nub"]
+[ext_resource type="PackedScene" uid="uid://b2whk4efbri48" path="res://ui/debug_panel/debug_panel.tscn" id="3_w75iv"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
 bg_color = Color(0.07, 0.09, 0.14, 0.9)
 border_width_bottom = 1
 border_color = Color(0.24, 0.3, 0.4, 0.78)
+
+[sub_resource type="LabelSettings" id="LabelSettings_xmswo"]
+font_size = 32
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
 content_margin_left = 8.0
@@ -23,154 +28,219 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" node_paths=PackedStringArray("phase_label", "gold_label", "counts_label", "status_label", "reposition_button", "deployment_button", "shop_level_button", "stage_button", "fight_button", "pass_turn_button", "synergy_badges_root")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
 layout_mode = 3
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_bottom = 86.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 script = ExtResource("1_script")
-phase_label = NodePath("PanelContainer/MarginContainer/VBox/Row/PhaseLabel")
-gold_label = NodePath("PanelContainer/MarginContainer/VBox/Row/GoldLabel")
-counts_label = NodePath("PanelContainer/MarginContainer/VBox/Row/CountsLabel")
-status_label = NodePath("PanelContainer/MarginContainer/VBox/Row/StatusLabel")
-reposition_button = NodePath("PanelContainer/MarginContainer/VBox/Row/RepositionButton")
-deployment_button = NodePath("PanelContainer/MarginContainer/VBox/Row/DeploymentButton")
-shop_level_button = NodePath("PanelContainer/MarginContainer/VBox/Row/ShopLevelButton")
-stage_button = NodePath("PanelContainer/MarginContainer/VBox/SynergyRow/StageButton")
-fight_button = NodePath("PanelContainer/MarginContainer/VBox/SynergyRow/FightButton")
-pass_turn_button = NodePath("PanelContainer/MarginContainer/VBox/SynergyRow/PassTurnButton")
-synergy_badges_root = NodePath("PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges")
+phase_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel")
+gold_label = NodePath("VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel")
+auto_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/AutoButton")
+speed_1x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed1xButton")
+speed_2x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed2xButton")
+speed_4x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed4xButton")
+speed_8x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed8xButton")
+stage_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel")
+fight_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton")
+pass_turn_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton")
+synergy_badges_root = NodePath("VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges")
+turn_queue_strip = NodePath("VBoxContainer/TurnQueueStrip")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=906015558]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TopPanel" type="PanelContainer" parent="VBoxContainer" unique_id=1712083379]
+layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_bar")
 
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/TopPanel" unique_id=219363634]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 6
 
-[node name="VBox" type="VBoxContainer" parent="PanelContainer/MarginContainer"]
+[node name="VBox" type="VBoxContainer" parent="VBoxContainer/TopPanel/MarginContainer" unique_id=704071166]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Row" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox"]
+[node name="PhaseLabel" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox" unique_id=1166220492]
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="PhaseLabel" type="Label" parent="PanelContainer/MarginContainer/VBox/Row"]
-layout_mode = 2
+size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 13
-text = "Phase: SHOP"
+text = "Preparation"
+label_settings = SubResource("LabelSettings_xmswo")
 
-[node name="GoldLabel" type="Label" parent="PanelContainer/MarginContainer/VBox/Row"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.8, 0.24, 1)
-theme_override_font_sizes/font_size = 13
-text = "Gold: 10g"
-
-[node name="CountsLabel" type="Label" parent="PanelContainer/MarginContainer/VBox/Row"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.86, 0.96, 1)
-theme_override_font_sizes/font_size = 12
-text = "Board: 5 · Bench: 0/8"
-
-[node name="StatusLabel" type="Label" parent="PanelContainer/MarginContainer/VBox/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.88, 0.94, 0.92)
-theme_override_font_sizes/font_size = 12
-text = "Ready"
-horizontal_alignment = 1
-clip_text = true
-
-[node name="ShopLevelButton" type="Button" parent="PanelContainer/MarginContainer/VBox/Row"]
-custom_minimum_size = Vector2(90, 28)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Shop Lv: 1"
-
-[node name="RepositionButton" type="Button" parent="PanelContainer/MarginContainer/VBox/Row"]
-custom_minimum_size = Vector2(118, 28)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-toggle_mode = true
-text = "Reposition: Off"
-
-[node name="DeploymentButton" type="Button" parent="PanelContainer/MarginContainer/VBox/Row"]
-custom_minimum_size = Vector2(122, 28)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Deployment: On"
-
-[node name="SynergyRow" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox"]
+[node name="SynergyRow" type="HBoxContainer" parent="VBoxContainer/TopPanel/MarginContainer/VBox" unique_id=924227237]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="StageButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SynergyRow"]
+[node name="StageLabel" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1593633546]
 custom_minimum_size = Vector2(215, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Stage 1/3: Skirmish [REGULAR]"
+text = "Stage 1/3: Beginner Skirmish [REGULAR]"
 
-[node name="SynergyBadges" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox/SynergyRow"]
+[node name="Control" type="Control" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=940047501]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
 
-[node name="Badge0" type="PanelContainer" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
-
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges/Badge0"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "Vanguard 0/2"
-
-[node name="Badge1" type="PanelContainer" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
-
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges/Badge1"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "Royal 0/2"
-
-[node name="Badge2" type="PanelContainer" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
-
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges/Badge2"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "Mobile 0/2"
-
-[node name="Badge3" type="PanelContainer" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
-
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges/Badge3"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "Fortress 0/2"
-
-[node name="PassTurnButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SynergyRow"]
+[node name="PassTurnButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=238189673]
 visible = false
 custom_minimum_size = Vector2(92, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Pass Turn"
 
-[node name="FightButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SynergyRow"]
+[node name="AutoButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+visible = false
+custom_minimum_size = Vector2(86, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "Auto: Off"
+
+[node name="SpeedLabel" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(38, 28)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 12
+text = "Speed"
+
+[node name="Speed1xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "1x"
+
+[node name="Speed2xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "2x"
+
+[node name="Speed4xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "4x"
+
+[node name="Speed8xButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 12
+text = "8x"
+
+[node name="FightButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1261793396]
 custom_minimum_size = Vector2(124, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Start Combat"
+
+[node name="TurnQueueStrip" parent="VBoxContainer" unique_id=497576305 instance=ExtResource("2_e0nub")]
+visible = false
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=1240724919]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1990805442]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="SynergyBadges" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MarginContainer" unique_id=1930172464]
+layout_mode = 2
+size_flags_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="Badge0" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=1267221583]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge0" unique_id=1074213699]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Vanguard 0/2"
+
+[node name="Badge1" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=1599983470]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge1" unique_id=1831102127]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Royal 0/2"
+
+[node name="Badge2" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=21352659]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge2" unique_id=1900066710]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Mobile 0/2"
+
+[node name="Badge3" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=1022076259]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge3" unique_id=1242472376]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Fortress 0/2"
+
+[node name="Space" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=403683380]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="MarginContainer2" type="MarginContainer" parent="VBoxContainer/HBoxContainer" unique_id=1879872968]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HBoxContainer/MarginContainer2" unique_id=1660166855]
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="GoldLabel" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=143463688]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.8, 0.24, 1)
+theme_override_font_sizes/font_size = 13
+text = "10g"
+
+[node name="DebugPanel" parent="." unique_id=438560167 instance=ExtResource("3_w75iv")]
+visible = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -564.0
+offset_top = -80.0
+offset_right = -300.0
+offset_bottom = 84.0
+grow_horizontal = 2
+grow_vertical = 2
+enabled = true

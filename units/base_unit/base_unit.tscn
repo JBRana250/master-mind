@@ -16,8 +16,8 @@ shading_mode = 0
 albedo_color = Color(1, 0.82, 0.2, 1)
 
 [sub_resource type="TorusMesh" id="TorusMesh_ring"]
-inner_radius = 0.34
-outer_radius = 0.43
+inner_radius = 0.46
+outer_radius = 0.50
 rings = 24
 ring_segments = 12
 

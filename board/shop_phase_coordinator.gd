@@ -4,19 +4,32 @@ extends Node
 ## (ShopMergeService, BenchBoardTransfer).
 
 @export_group("Scene References")
-@export var board: Board
-@export var shop: Shop
-@export var bench: Bench
-@export var hud: Hud
-@export var bench_units_root: Node3D
 @export var merge_service: ShopMergeService
 @export var transfer_service: BenchBoardTransfer
+
+# Cross-system references, injected by Main through setup().
+var board: Board
+var shop: Shop
+var bench: Bench
+var hud: Hud
+var bench_units_root: Node3D
 
 var _phase_locked: bool = false
 var _suppress_board_event_bus: bool = false
 
 
-func _ready() -> void:
+func setup(
+	target_board: Board,
+	target_shop: Shop,
+	target_bench: Bench,
+	target_hud: Hud,
+	target_bench_units_root: Node3D
+) -> void:
+	board = target_board
+	shop = target_shop
+	bench = target_bench
+	hud = target_hud
+	bench_units_root = target_bench_units_root
 	_resolve_fallback_nodes()
 	if not _validate_wiring():
 		return
@@ -26,21 +39,22 @@ func _ready() -> void:
 	shop.set_external_purchase_handler_enabled(true)
 	board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
 	_sync_hud()
-	_emit_event_bus("phase_changed", [EventBus.Phase.SHOP, EventBus.Phase.SHOP])
+	_announce_initial_placements()
+	EventBus.phase_changed.emit(EventBus.Phase.SHOP, EventBus.Phase.SHOP)
+
+
+## Units authored in board.tscn register before this node connects.
+func _announce_initial_placements() -> void:
+	for unit in board.occupancy.get_all_units():
+		EventBus.unit_placed.emit(unit, board.occupancy.get_unit_tile(unit))
 
 
 func set_phase_locked(locked: bool) -> void:
 	_phase_locked = locked
 	if locked:
-		transfer_service.clear_selection_and_reposition()
+		transfer_service.clear_bench_selection()
 	elif board != null and board.selection_controller != null:
 		board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
-
-
-func set_reposition_mode(active: bool) -> void:
-	if _phase_locked:
-		return
-	transfer_service.set_reposition_mode(active)
 
 
 func resolve_all_merges() -> int:
@@ -67,38 +81,31 @@ func _sync_hud() -> void:
 	if hud == null:
 		return
 	hud.set_gold(shop.economy.get_gold())
-	hud.set_counts(
-		board.occupancy.get_player_units().size(),
-		bench.occupancy.get_occupied_count(),
-		bench.occupancy.get_slot_count()
-	)
-	hud.set_shop_level_text(shop.offer_state.get_shop_level())
-	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
-	hud.set_reposition_active(transfer_service.is_reposition_mode())
+	#hud.set_counts(
+	#	board.occupancy.get_player_units().size(),
+	#	bench.occupancy.get_occupied_count(),
+	#	bench.occupancy.get_slot_count()
+	#)
+	#hud.set_shop_level_text(shop.offer_state.get_shop_level())
 
 
 func _set_feedback(message: String) -> void:
 	if shop != null:
 		shop.set_status(message)
-	if hud != null:
-		hud.set_status(message)
 
 
 func _connect_signals() -> void:
 	shop.gold_changed.connect(_on_gold_changed)
 	shop.buy_slot_requested.connect(_on_buy_slot_requested)
-	shop.status_changed.connect(_on_shop_status_changed)
 	shop.level_cycle_requested.connect(_on_cycle_shop_level)
 	bench.slot_activated.connect(_on_bench_slot_activated)
 	board.occupancy.unit_placed.connect(_on_board_unit_placed)
 	board.occupancy.unit_removed.connect(_on_board_unit_removed)
-	board.highlighter.deployment_visibility_changed.connect(_on_deployment_visibility_changed)
 	merge_service.units_merged.connect(_on_units_merged)
 	merge_service.status_reported.connect(_set_feedback)
 	merge_service.roster_changed.connect(_sync_hud)
 	transfer_service.status_reported.connect(_set_feedback)
 	transfer_service.roster_changed.connect(_sync_hud)
-	transfer_service.reposition_mode_changed.connect(_on_reposition_mode_changed)
 	transfer_service.event_suppression_changed.connect(_on_event_suppression_changed)
 	transfer_service.board_swap_completed.connect(_on_board_swap_completed)
 	if board.board_input != null:
@@ -109,19 +116,7 @@ func _connect_signals() -> void:
 		board.board_input.shop_action_activated.connect(shop.trigger_action)
 		board.board_input.extension_unhovered.connect(_on_extension_unhovered)
 	if hud != null:
-		hud.toggle_reposition_pressed.connect(set_reposition_mode)
-		hud.toggle_deployment_pressed.connect(board.highlighter.toggle_deployment_visible)
 		hud.cycle_shop_level_pressed.connect(_on_cycle_shop_level)
-
-
-func _on_shop_status_changed(message: String) -> void:
-	if hud != null:
-		hud.set_status(message)
-
-
-func _on_reposition_mode_changed(active: bool) -> void:
-	if hud != null:
-		hud.set_reposition_active(active)
 
 
 func _on_event_suppression_changed(suppressed: bool) -> void:
@@ -129,8 +124,8 @@ func _on_event_suppression_changed(suppressed: bool) -> void:
 
 
 func _on_board_swap_completed(a: BaseUnit, tile_a: Vector2i, b: BaseUnit, tile_b: Vector2i) -> void:
-	_emit_event_bus("unit_placed", [a, tile_a])
-	_emit_event_bus("unit_placed", [b, tile_b])
+	EventBus.unit_placed.emit(a, tile_a)
+	EventBus.unit_placed.emit(b, tile_b)
 
 
 func _on_extension_unhovered() -> void:
@@ -143,26 +138,21 @@ func _on_extension_unhovered() -> void:
 func _on_gold_changed(previous: int, current: int) -> void:
 	if hud != null:
 		hud.set_gold(current)
-	_emit_event_bus("gold_changed", [previous, current])
+	EventBus.gold_changed.emit(previous, current)
 
 
 func _on_board_unit_placed(unit: BaseUnit, tile: Vector2i) -> void:
 	if not _suppress_board_event_bus:
-		_emit_event_bus("unit_placed", [unit, tile])
+		EventBus.unit_placed.emit(unit, tile)
 
 
 func _on_board_unit_removed(unit: BaseUnit, tile: Vector2i) -> void:
 	if not _suppress_board_event_bus:
-		_emit_event_bus("unit_removed", [unit, tile])
+		EventBus.unit_removed.emit(unit, tile)
 
 
 func _on_units_merged(troop_id: String, new_star: int, survivor: BaseUnit) -> void:
-	_emit_event_bus("units_merged", [troop_id, new_star, survivor])
-
-
-func _on_deployment_visibility_changed(is_visible: bool) -> void:
-	if hud != null:
-		hud.set_deployment_visible(is_visible)
+	EventBus.units_merged.emit(troop_id, new_star, survivor)
 
 
 func _on_cycle_shop_level() -> void:
@@ -182,28 +172,7 @@ func _on_cycle_shop_level() -> void:
 	_sync_hud()
 
 
-func _emit_event_bus(signal_name: StringName, args: Array) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus == null:
-		return
-	match args.size():
-		2: bus.emit_signal(signal_name, args[0], args[1])
-		3: bus.emit_signal(signal_name, args[0], args[1], args[2])
-
-
 func _resolve_fallback_nodes() -> void:
-	if board == null:
-		board = get_parent() as Board
-		if board == null:
-			board = get_node_or_null(^"..") as Board
-	if shop == null and board != null:
-		shop = board.get_node_or_null(^"Shop") as Shop
-	if bench == null and board != null:
-		bench = board.get_node_or_null(^"Bench") as Bench
-	if hud == null and board != null:
-		hud = board.get_node_or_null(^"UILayer/Hud") as Hud
-	if bench_units_root == null and board != null:
-		bench_units_root = board.get_node_or_null(^"BenchUnits") as Node3D
 	if merge_service == null:
 		merge_service = get_node_or_null(^"Components/ShopMergeService") as ShopMergeService
 	if transfer_service == null:

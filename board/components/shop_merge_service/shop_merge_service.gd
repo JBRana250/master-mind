@@ -12,12 +12,16 @@ var _shop: Shop = null
 var _bench: Bench = null
 var _bench_units_root: Node3D = null
 
+func _connect_signals() -> void:
+	EventBus.grant_units.connect(place_or_merge_unit)
 
 func setup(board: Board, shop: Shop, bench: Bench, bench_units_root: Node3D) -> void:
 	_board = board
 	_shop = shop
 	_bench = bench
 	_bench_units_root = bench_units_root
+	
+	_connect_signals()
 
 
 func purchase_offer(slot_index: int, troop_def: Dictionary) -> void:

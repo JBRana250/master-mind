@@ -6,17 +6,12 @@ extends Node
 @export var enabled: bool = true
 
 @export_group("Scene References")
-@export var shop: Shop
-@export var board_occupancy: BoardOccupancy
 @export var buy_player: AudioStreamPlayer
 @export var merge_player: AudioStreamPlayer
 @export var move_player: AudioStreamPlayer
 @export var capture_player: AudioStreamPlayer
 @export var stage_clear_player: AudioStreamPlayer
 @export var defeat_player: AudioStreamPlayer
-
-var _bus: Node = null
-
 
 func _ready() -> void:
 	_resolve_fallback_nodes()
@@ -43,7 +38,7 @@ func _on_units_merged(_troop_id: String, _new_star: int, _result_unit: Node) -> 
 	_play(merge_player)
 
 
-func _on_move_committed(_unit: BaseUnit, _target_tile: Vector2i) -> void:
+func _on_move_committed(_unit: Node, _target_tile: Vector2i) -> void:
 	_play(move_player)
 
 
@@ -61,46 +56,36 @@ func _on_combat_ended(player_won: bool) -> void:
 
 
 func _connect_signals() -> void:
-	if shop != null and not shop.offer_purchased.is_connected(_on_offer_purchased):
-		shop.offer_purchased.connect(_on_offer_purchased)
-	if board_occupancy != null and not board_occupancy.move_committed.is_connected(_on_move_committed):
-		board_occupancy.move_committed.connect(_on_move_committed)
-	_bus = get_node_or_null(^"/root/EventBus")
-	if _bus == null:
-		return
-	if not _bus.is_connected(&"units_merged", _on_units_merged):
-		_bus.connect(&"units_merged", _on_units_merged)
-	if not _bus.is_connected(&"damage_dealt", _on_damage_dealt):
-		_bus.connect(&"damage_dealt", _on_damage_dealt)
-	if not _bus.is_connected(&"stage_cleared", _on_stage_cleared):
-		_bus.connect(&"stage_cleared", _on_stage_cleared)
-	if not _bus.is_connected(&"combat_ended", _on_combat_ended):
-		_bus.connect(&"combat_ended", _on_combat_ended)
+	if not EventBus.offer_purchased.is_connected(_on_offer_purchased):
+		EventBus.offer_purchased.connect(_on_offer_purchased)
+	if not EventBus.move_committed.is_connected(_on_move_committed):
+		EventBus.move_committed.connect(_on_move_committed)
+	if not EventBus.units_merged.is_connected(_on_units_merged):
+		EventBus.units_merged.connect(_on_units_merged)
+	if not EventBus.damage_dealt.is_connected(_on_damage_dealt):
+		EventBus.damage_dealt.connect(_on_damage_dealt)
+	if not EventBus.stage_cleared.is_connected(_on_stage_cleared):
+		EventBus.stage_cleared.connect(_on_stage_cleared)
+	if not EventBus.combat_ended.is_connected(_on_combat_ended):
+		EventBus.combat_ended.connect(_on_combat_ended)
 
 
 func _disconnect_signals() -> void:
-	if shop != null and is_instance_valid(shop) and shop.offer_purchased.is_connected(_on_offer_purchased):
-		shop.offer_purchased.disconnect(_on_offer_purchased)
-	if board_occupancy != null and is_instance_valid(board_occupancy) and board_occupancy.move_committed.is_connected(_on_move_committed):
-		board_occupancy.move_committed.disconnect(_on_move_committed)
-	if _bus == null or not is_instance_valid(_bus):
-		return
-	if _bus.is_connected(&"units_merged", _on_units_merged):
-		_bus.disconnect(&"units_merged", _on_units_merged)
-	if _bus.is_connected(&"damage_dealt", _on_damage_dealt):
-		_bus.disconnect(&"damage_dealt", _on_damage_dealt)
-	if _bus.is_connected(&"stage_cleared", _on_stage_cleared):
-		_bus.disconnect(&"stage_cleared", _on_stage_cleared)
-	if _bus.is_connected(&"combat_ended", _on_combat_ended):
-		_bus.disconnect(&"combat_ended", _on_combat_ended)
+	if EventBus.offer_purchased.is_connected(_on_offer_purchased):
+		EventBus.offer_purchased.disconnect(_on_offer_purchased)
+	if EventBus.move_committed.is_connected(_on_move_committed):
+		EventBus.move_committed.disconnect(_on_move_committed)
+	if EventBus.units_merged.is_connected(_on_units_merged):
+		EventBus.units_merged.disconnect(_on_units_merged)
+	if EventBus.damage_dealt.is_connected(_on_damage_dealt):
+		EventBus.damage_dealt.disconnect(_on_damage_dealt)
+	if EventBus.stage_cleared.is_connected(_on_stage_cleared):
+		EventBus.stage_cleared.disconnect(_on_stage_cleared)
+	if EventBus.combat_ended.is_connected(_on_combat_ended):
+		EventBus.combat_ended.disconnect(_on_combat_ended)
 
 
 func _resolve_fallback_nodes() -> void:
-	var board := get_parent() as Node
-	if shop == null and board != null:
-		shop = board.get_node_or_null(^"Shop") as Shop
-	if board_occupancy == null and board != null:
-		board_occupancy = board.get_node_or_null(^"Components/BoardOccupancy") as BoardOccupancy
 	if buy_player == null:
 		buy_player = get_node_or_null(^"BuyPlayer") as AudioStreamPlayer
 	if merge_player == null:
