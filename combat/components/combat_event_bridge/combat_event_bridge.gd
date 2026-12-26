@@ -25,3 +25,11 @@ func emit_unit_defeated(unit: BaseUnit, tile: Vector2i) -> void:
 
 func emit_combat_ended(player_won: bool) -> void:
 	EventBus.combat_ended.emit(player_won)
+
+
+func emit_status(message: String) -> void:
+	EventBus.combat_status_changed.emit(message)
+
+
+func emit_queue_updated(upcoming: Array[BaseUnit], active_unit: BaseUnit, round_number: int, turn_number: int) -> void:
+	EventBus.combat_queue_updated.emit(upcoming, active_unit, round_number, turn_number)

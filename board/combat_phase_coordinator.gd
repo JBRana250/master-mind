@@ -62,8 +62,13 @@ func _on_pass_turn_pressed() -> void:
 		combat_controller.pass_active_turn()
 
 
+func _exit_tree() -> void:
+	_disconnect_signals()
+
+
 func _on_auto_play_toggled(enabled: bool) -> void:
-	combat_controller.set_auto_play_enabled(enabled)
+	if combat_controller != null:
+		combat_controller.session.auto_play_enabled = enabled
 
 
 func _on_enter_prep() -> void:
@@ -162,14 +167,18 @@ func _on_enter_next_stage(player_won: bool) -> void:
 	_pending_prep_status = true
 
 
-func _on_turn_started(unit: BaseUnit, _turn_number: int, _round_number: int) -> void:
+func _on_turn_started(unit: Node, _turn_number: int) -> void:
 	if hud != null and round_state_machine.current_state_name == &"Combat":
-		hud.set_combat_ui_state("COMBAT", unit != null and unit.is_player())
+		var base_unit := unit as BaseUnit
+		hud.set_combat_ui_state("COMBAT", base_unit != null and base_unit.is_player())
 
 
-func _on_combat_ended(player_won: bool, reward_gold: int) -> void:
+func _on_combat_ended(player_won: bool) -> void:
+	if round_state_machine.current_state_name != &"Combat":
+		return
 	if player_won:
-		round_state_machine.transition_to(&"Victory", {"reward_gold": reward_gold})
+		var reward := combat_controller.session.reward_gold if combat_controller != null else 0
+		round_state_machine.transition_to(&"Victory", {"reward_gold": reward})
 	else:
 		round_state_machine.transition_to(&"Defeat")
 
@@ -186,13 +195,6 @@ func _on_stage_changed(stage_def: Dictionary, stage_index: int, total_stages: in
 	EventBus.stage_changed.emit(str(stage_def.get("id", "")), str(stage_def.get("type", "regular")))
 
 
-func _on_queue_updated(upcoming: Array, active_unit: BaseUnit, round_num: int, turn_num: int) -> void:
-	if hud.turn_queue_strip != null:
-		var typed_upcoming: Array[BaseUnit] = []
-		typed_upcoming.assign(upcoming)
-		hud.turn_queue_strip.update_queue(typed_upcoming, active_unit, round_num, turn_num)
-
-
 func _set_phase(next_phase: EventBus.Phase, label: String) -> void:
 	var prev := _phase
 	_phase = next_phase
@@ -204,15 +206,28 @@ func _set_phase(next_phase: EventBus.Phase, label: String) -> void:
 
 
 func _connect_signals() -> void:
-	combat_controller.turn_started.connect(_on_turn_started)
-	combat_controller.combat_ended.connect(_on_combat_ended)
-	combat_controller.queue_updated.connect(_on_queue_updated)
-	synergy_tracker.synergies_updated.connect(_on_synergies_updated)
-	stage_manager.stage_changed.connect(_on_stage_changed)
+	if not EventBus.turn_started.is_connected(_on_turn_started):
+		EventBus.turn_started.connect(_on_turn_started)
+	if not EventBus.combat_ended.is_connected(_on_combat_ended):
+		EventBus.combat_ended.connect(_on_combat_ended)
+	if not synergy_tracker.synergies_updated.is_connected(_on_synergies_updated):
+		synergy_tracker.synergies_updated.connect(_on_synergies_updated)
+	if not stage_manager.stage_changed.is_connected(_on_stage_changed):
+		stage_manager.stage_changed.connect(_on_stage_changed)
 	if hud != null:
-		hud.fight_pressed.connect(_on_fight_pressed)
-		hud.pass_turn_pressed.connect(_on_pass_turn_pressed)
-		hud.auto_play_toggled.connect(_on_auto_play_toggled)
+		if not hud.fight_pressed.is_connected(_on_fight_pressed):
+			hud.fight_pressed.connect(_on_fight_pressed)
+		if not hud.pass_turn_pressed.is_connected(_on_pass_turn_pressed):
+			hud.pass_turn_pressed.connect(_on_pass_turn_pressed)
+		if not hud.auto_play_toggled.is_connected(_on_auto_play_toggled):
+			hud.auto_play_toggled.connect(_on_auto_play_toggled)
+
+
+func _disconnect_signals() -> void:
+	if EventBus.turn_started.is_connected(_on_turn_started):
+		EventBus.turn_started.disconnect(_on_turn_started)
+	if EventBus.combat_ended.is_connected(_on_combat_ended):
+		EventBus.combat_ended.disconnect(_on_combat_ended)
 
 
 func _resolve_fallback_nodes() -> void:

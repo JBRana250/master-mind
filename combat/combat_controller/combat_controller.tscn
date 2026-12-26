@@ -1,20 +1,20 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene format=3 uid="uid://dyfviqfi2djtx"]
 
-[ext_resource type="Script" path="res://combat/combat_controller/combat_controller.gd" id="1_controller"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/combat_state_machine.gd" id="2_sm"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/inactive_state.gd" id="3_inactive"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/starting_state.gd" id="4_starting"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/next_turn_state.gd" id="5_next_turn"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/player_turn_state.gd" id="6_player_turn"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/enemy_turn_state.gd" id="7_enemy_turn"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/resolving_action_state.gd" id="8_resolving"]
-[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/ended_state.gd" id="9_ended"]
+[ext_resource type="Script" uid="uid://bm3wj0urvfbot" path="res://combat/combat_controller/combat_controller.gd" id="1_controller"]
+[ext_resource type="Script" uid="uid://bdvb2ci8n8kug" path="res://combat/combat_controller/components/combat_state_machine/combat_state_machine.gd" id="2_sm"]
+[ext_resource type="Script" uid="uid://da5gffafc4lp7" path="res://combat/combat_controller/components/combat_state_machine/states/inactive_state.gd" id="3_inactive"]
+[ext_resource type="Script" uid="uid://beny3j8qd2vv6" path="res://combat/combat_controller/components/combat_state_machine/states/starting_state.gd" id="4_starting"]
+[ext_resource type="Script" uid="uid://bpodrof5e3m28" path="res://combat/combat_controller/components/combat_state_machine/states/next_turn_state.gd" id="5_next_turn"]
+[ext_resource type="Script" uid="uid://cs25oe66awwi8" path="res://combat/combat_controller/components/combat_state_machine/states/player_turn_state.gd" id="6_player_turn"]
+[ext_resource type="Script" uid="uid://kcfr8ubpwkup" path="res://combat/combat_controller/components/combat_state_machine/states/enemy_turn_state.gd" id="7_enemy_turn"]
+[ext_resource type="Script" uid="uid://dam8bhyfg47la" path="res://combat/combat_controller/components/combat_state_machine/states/resolving_action_state.gd" id="8_resolving"]
+[ext_resource type="Script" uid="uid://cy8omxxrwdgwj" path="res://combat/combat_controller/components/combat_state_machine/states/ended_state.gd" id="9_ended"]
 [ext_resource type="PackedScene" path="res://combat/combat_controller/components/combat_action_runner/combat_action_runner.tscn" id="10_action_runner"]
 [ext_resource type="PackedScene" path="res://combat/components/combat_turn_presenter/combat_turn_presenter.tscn" id="11_turn_presenter"]
 [ext_resource type="PackedScene" path="res://combat/components/combat_ai_executor/combat_ai_executor.tscn" id="12_ai_executor"]
 [ext_resource type="PackedScene" path="res://combat/components/combat_event_bridge/combat_event_bridge.tscn" id="13_event_bridge"]
 
-[node name="CombatController" type="Node" node_paths=PackedStringArray("state_machine", "action_runner", "turn_presenter", "ai_executor", "event_bridge")]
+[node name="CombatController" type="Node" unique_id=875725481 node_paths=PackedStringArray("state_machine", "action_runner", "turn_presenter", "ai_executor", "event_bridge")]
 script = ExtResource("1_controller")
 state_machine = NodePath("Components/CombatStateMachine")
 action_runner = NodePath("Components/CombatActionRunner")
@@ -22,37 +22,37 @@ turn_presenter = NodePath("Components/CombatTurnPresenter")
 ai_executor = NodePath("Components/CombatAIExecutor")
 event_bridge = NodePath("Components/CombatEventBridge")
 
-[node name="Components" type="Node" parent="."]
+[node name="Components" type="Node" parent="." unique_id=1540209750]
 
-[node name="CombatActionRunner" parent="Components" instance=ExtResource("10_action_runner")]
+[node name="CombatActionRunner" parent="Components" unique_id=941628498 instance=ExtResource("10_action_runner")]
 
-[node name="CombatTurnPresenter" parent="Components" instance=ExtResource("11_turn_presenter")]
+[node name="CombatTurnPresenter" parent="Components" unique_id=1492577172 instance=ExtResource("11_turn_presenter")]
 
-[node name="CombatAIExecutor" parent="Components" instance=ExtResource("12_ai_executor")]
+[node name="CombatAIExecutor" parent="Components" unique_id=1936898538 instance=ExtResource("12_ai_executor")]
 
-[node name="CombatEventBridge" parent="Components" instance=ExtResource("13_event_bridge")]
+[node name="CombatEventBridge" parent="Components" unique_id=2016256445 instance=ExtResource("13_event_bridge")]
 
-[node name="CombatStateMachine" type="Node" parent="Components"]
+[node name="CombatStateMachine" type="Node" parent="Components" unique_id=580061877]
 script = ExtResource("2_sm")
 initial_state = NodePath("Inactive")
 
-[node name="Inactive" type="Node" parent="Components/CombatStateMachine"]
+[node name="Inactive" type="Node" parent="Components/CombatStateMachine" unique_id=966604393]
 script = ExtResource("3_inactive")
 
-[node name="Starting" type="Node" parent="Components/CombatStateMachine"]
+[node name="Starting" type="Node" parent="Components/CombatStateMachine" unique_id=2041011561]
 script = ExtResource("4_starting")
 
-[node name="NextTurn" type="Node" parent="Components/CombatStateMachine"]
+[node name="NextTurn" type="Node" parent="Components/CombatStateMachine" unique_id=2141047537]
 script = ExtResource("5_next_turn")
 
-[node name="PlayerTurn" type="Node" parent="Components/CombatStateMachine"]
+[node name="PlayerTurn" type="Node" parent="Components/CombatStateMachine" unique_id=1707949869]
 script = ExtResource("6_player_turn")
 
-[node name="EnemyTurn" type="Node" parent="Components/CombatStateMachine"]
+[node name="EnemyTurn" type="Node" parent="Components/CombatStateMachine" unique_id=1477880470]
 script = ExtResource("7_enemy_turn")
 
-[node name="ResolvingAction" type="Node" parent="Components/CombatStateMachine"]
+[node name="ResolvingAction" type="Node" parent="Components/CombatStateMachine" unique_id=466285349]
 script = ExtResource("8_resolving")
 
-[node name="Ended" type="Node" parent="Components/CombatStateMachine"]
+[node name="Ended" type="Node" parent="Components/CombatStateMachine" unique_id=1561433399]
 script = ExtResource("9_ended")
