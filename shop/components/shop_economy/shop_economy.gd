@@ -8,12 +8,14 @@ signal status_reported(message: String)
 var gold: int = 10
 var reroll_cost: int = 2
 
+func connect_signals() -> void:
+	EventBus.grant_gold.connect(add_gold)
 
 func setup(initial_gold: int) -> void:
 	var config := load_config()
 	reroll_cost = int(config.get("reroll_cost", 2))
 	gold = maxi(0, initial_gold)
-
+	connect_signals()
 
 func load_config() -> Dictionary:
 	var game_data := get_node_or_null(^"/root/GameData")

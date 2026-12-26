@@ -41,4 +41,7 @@ signal unit_defeated(unit: Node, tile: Vector2i)
 signal stage_changed(stage_id: String, stage_type: String)
 signal stage_cleared(stage_id: String, stage_type: String, reward_gold: int)
 
-
+# Debug Commands
+signal grant_gold(amount: int)
+signal grant_units(troop_id: String, amount: int)
+signal jump_to_stage(stage_id: String)

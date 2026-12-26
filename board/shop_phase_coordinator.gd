@@ -67,12 +67,12 @@ func _sync_hud() -> void:
 	if hud == null:
 		return
 	hud.set_gold(shop.economy.get_gold())
-	hud.set_counts(
-		board.occupancy.get_player_units().size(),
-		bench.occupancy.get_occupied_count(),
-		bench.occupancy.get_slot_count()
-	)
-	hud.set_shop_level_text(shop.offer_state.get_shop_level())
+	#hud.set_counts(
+	#	board.occupancy.get_player_units().size(),
+	#	bench.occupancy.get_occupied_count(),
+	#	bench.occupancy.get_slot_count()
+	#)
+	#hud.set_shop_level_text(shop.offer_state.get_shop_level())
 	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
 	hud.set_reposition_active(transfer_service.is_reposition_mode())
 
@@ -80,14 +80,11 @@ func _sync_hud() -> void:
 func _set_feedback(message: String) -> void:
 	if shop != null:
 		shop.set_status(message)
-	if hud != null:
-		hud.set_status(message)
 
 
 func _connect_signals() -> void:
 	shop.gold_changed.connect(_on_gold_changed)
 	shop.buy_slot_requested.connect(_on_buy_slot_requested)
-	shop.status_changed.connect(_on_shop_status_changed)
 	shop.level_cycle_requested.connect(_on_cycle_shop_level)
 	bench.slot_activated.connect(_on_bench_slot_activated)
 	board.occupancy.unit_placed.connect(_on_board_unit_placed)
@@ -112,11 +109,6 @@ func _connect_signals() -> void:
 		hud.toggle_reposition_pressed.connect(set_reposition_mode)
 		hud.toggle_deployment_pressed.connect(board.highlighter.toggle_deployment_visible)
 		hud.cycle_shop_level_pressed.connect(_on_cycle_shop_level)
-
-
-func _on_shop_status_changed(message: String) -> void:
-	if hud != null:
-		hud.set_status(message)
 
 
 func _on_reposition_mode_changed(active: bool) -> void:

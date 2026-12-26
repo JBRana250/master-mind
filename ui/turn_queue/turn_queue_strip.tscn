@@ -1,11 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://be3sk7hbsp82f"]
 
-[ext_resource type="Script" path="res://ui/turn_queue/turn_queue_strip.gd" id="1_script"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_strip"]
-bg_color = Color(0.06, 0.08, 0.13, 0.84)
-border_width_bottom = 1
-border_color = Color(0.22, 0.28, 0.38, 0.72)
+[ext_resource type="Script" uid="uid://c5myib63rm3ft" path="res://ui/turn_queue/turn_queue_strip.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
 content_margin_left = 7.0
@@ -23,8 +18,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TurnQueueStrip" type="Control" node_paths=PackedStringArray("round_label", "slots_root")]
-layout_mode = 3
+[node name="TurnQueueStrip" type="PanelContainer" unique_id=454068139 node_paths=PackedStringArray("round_label", "slots_root")]
 anchors_preset = 10
 anchor_right = 1.0
 offset_top = 86.0
@@ -32,20 +26,10 @@ offset_bottom = 122.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("1_script")
-round_label = NodePath("PanelContainer/MarginContainer/Row/RoundLabel")
-slots_root = NodePath("PanelContainer/MarginContainer/Row/Slots")
+round_label = NodePath("MarginContainer/Row/RoundLabel")
+slots_root = NodePath("MarginContainer/Row/Slots")
 
-[node name="PanelContainer" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_strip")
-
-[node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=331153101]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 12
@@ -53,92 +37,92 @@ theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 4
 
-[node name="Row" type="HBoxContainer" parent="PanelContainer/MarginContainer"]
+[node name="Row" type="HBoxContainer" parent="MarginContainer" unique_id=147999878]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="RoundLabel" type="Label" parent="PanelContainer/MarginContainer/Row"]
+[node name="RoundLabel" type="Label" parent="MarginContainer/Row" unique_id=999036117]
 custom_minimum_size = Vector2(68, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.28, 1)
 theme_override_font_sizes/font_size = 12
 text = "R1 · T1"
 
-[node name="Slots" type="HBoxContainer" parent="PanelContainer/MarginContainer/Row"]
+[node name="Slots" type="HBoxContainer" parent="MarginContainer/Row" unique_id=586293657]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Slot0" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot0" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=1368139020]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot0"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot0" unique_id=882200096]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "P·Kni A7"
 
-[node name="Slot1" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot1" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=1153187116]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot1"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot1" unique_id=841392450]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "E·Kni A7"
 
-[node name="Slot2" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot2" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=649038328]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot2"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot2" unique_id=1140364986]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "P·Bis A6"
 
-[node name="Slot3" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot3" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=1109786090]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot3"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot3" unique_id=349455733]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "E·Bis A6"
 
-[node name="Slot4" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot4" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=578694803]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot4"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot4" unique_id=1064688151]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "P·Paw A4"
 
-[node name="Slot5" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot5" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=908111693]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot5"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot5" unique_id=31915943]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "E·Paw A4"
 
-[node name="Slot6" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot6" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=26159959]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot6"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot6" unique_id=2135181819]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "P·Roo A3"
 
-[node name="Slot7" type="PanelContainer" parent="PanelContainer/MarginContainer/Row/Slots"]
+[node name="Slot7" type="PanelContainer" parent="MarginContainer/Row/Slots" unique_id=1422679639]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="Label" type="Label" parent="PanelContainer/MarginContainer/Row/Slots/Slot7"]
+[node name="Label" type="Label" parent="MarginContainer/Row/Slots/Slot7" unique_id=277169786]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
 text = "E·Roo A3"

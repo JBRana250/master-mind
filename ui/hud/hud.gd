@@ -12,15 +12,13 @@ signal pass_turn_pressed()
 @export_group("Scene References")
 @export var phase_label: Label
 @export var gold_label: Label
-@export var counts_label: Label
-@export var status_label: Label
 @export var reposition_button: Button
 @export var deployment_button: Button
-@export var shop_level_button: Button
 @export var stage_button: Button
 @export var fight_button: Button
 @export var pass_turn_button: Button
 @export var synergy_badges_root: HBoxContainer
+@export var turn_queue_strip: TurnQueueStrip
 
 var _badge_panels: Array[PanelContainer] = []
 var _badge_labels: Array[Label] = []
@@ -36,8 +34,6 @@ func _ready() -> void:
 		reposition_button.toggled.connect(_on_reposition_toggled)
 	if deployment_button != null and not deployment_button.pressed.is_connected(_on_deployment_pressed):
 		deployment_button.pressed.connect(_on_deployment_pressed)
-	if shop_level_button != null and not shop_level_button.pressed.is_connected(_on_shop_level_pressed):
-		shop_level_button.pressed.connect(_on_shop_level_pressed)
 	if stage_button != null and not stage_button.pressed.is_connected(_on_stage_pressed):
 		stage_button.pressed.connect(_on_stage_pressed)
 	if fight_button != null and not fight_button.pressed.is_connected(_on_fight_pressed):
@@ -48,28 +44,12 @@ func _ready() -> void:
 
 func set_phase_text(phase_name: String) -> void:
 	if phase_label != null:
-		phase_label.text = "Phase: %s" % phase_name
+		phase_label.text = "%s" % phase_name
 
 
 func set_gold(amount: int) -> void:
 	if gold_label != null:
-		gold_label.text = "Gold: %dg" % amount
-
-
-func set_counts(board_count: int, bench_count: int, bench_cap: int) -> void:
-	if counts_label != null:
-		counts_label.text = "Board: %d · Bench: %d/%d" % [board_count, bench_count, bench_cap]
-
-
-func set_status(message: String) -> void:
-	if status_label != null:
-		status_label.text = message
-
-
-func set_shop_level_text(level: int) -> void:
-	if shop_level_button != null:
-		shop_level_button.text = "Shop Lv: %d" % level
-
+		gold_label.text = "%dg" % amount
 
 func set_reposition_active(active: bool) -> void:
 	if reposition_button != null:
@@ -96,8 +76,6 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label:
 	var in_victory := phase_name == "VICTORY"
 	var in_defeat := phase_name == "DEFEAT"
 	var in_result := phase_name == "RESULT" or in_victory or in_defeat
-	if shop_level_button != null:
-		shop_level_button.disabled = not in_shop
 	if reposition_button != null:
 		reposition_button.disabled = not in_shop
 	if stage_button != null:
@@ -182,16 +160,10 @@ func _resolve_fallback_nodes() -> void:
 		phase_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/PhaseLabel") as Label
 	if gold_label == null:
 		gold_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/GoldLabel") as Label
-	if counts_label == null:
-		counts_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/CountsLabel") as Label
-	if status_label == null:
-		status_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/StatusLabel") as Label
 	if reposition_button == null:
 		reposition_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/RepositionButton") as Button
 	if deployment_button == null:
 		deployment_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/DeploymentButton") as Button
-	if shop_level_button == null:
-		shop_level_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/ShopLevelButton") as Button
 	if stage_button == null:
 		stage_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/StageButton") as Button
 	if fight_button == null:

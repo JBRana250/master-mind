@@ -10,8 +10,11 @@ signal stage_changed(stage_def: Dictionary, stage_index: int, total_stages: int)
 var _stages: Array = []
 var _current_index: int = 0
 
+func _connect_signals() -> void:
+	EventBus.jump_to_stage.connect(select_stage_by_type)
 
 func setup(target_board: Board) -> void:
+	_connect_signals()
 	board = target_board
 	_load_stages()
 	if not _stages.is_empty():
@@ -20,7 +23,6 @@ func setup(target_board: Board) -> void:
 
 func get_stage_count() -> int:
 	return _stages.size()
-
 
 func get_current_index() -> int:
 	return _current_index
