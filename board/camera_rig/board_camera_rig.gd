@@ -5,9 +5,9 @@ extends Node3D
 
 @export var default_yaw_degrees: float = 0.0
 @export var default_pitch_degrees: float = -54.0
-@export var default_distance: float = 12.6
-@export var min_distance: float = 7.5
-@export var max_distance: float = 19.0
+@export var default_distance: float = 16.0
+@export var min_distance: float = 8.0
+@export var max_distance: float = 24.0
 @export var zoom_step: float = 1.15
 @export var rotate_speed_degrees: float = 65.0
 @export var clamp_yaw: bool = true

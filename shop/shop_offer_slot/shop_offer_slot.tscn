@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop/shop_offer_slot/shop_offer_slot.gd" id="1_script"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+size = Vector3(1.76, 0.1, 1.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_h"]
+size = Vector3(1.76, 0.025, 0.055)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_v"]
+size = Vector3(0.055, 0.025, 1.02)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_click"]
+size = Vector3(1.8, 0.25, 1.16)
+
+[node name="ShopOfferSlot" type="MeshInstance3D" node_paths=PackedStringArray("troop_sprite", "name_label", "cost_label", "stats_label", "hover_frame", "click_body")]
+mesh = SubResource("BoxMesh_pedestal")
+script = ExtResource("1_script")
+troop_sprite = NodePath("TroopSprite")
+name_label = NodePath("NameLabel")
+cost_label = NodePath("CostLabel")
+stats_label = NodePath("StatsLabel")
+hover_frame = NodePath("HoverFrame")
+click_body = NodePath("ClickBody")
+
+[node name="TroopSprite" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, 0.62, 0.04)
+pixel_size = 0.0038
+billboard = 2
+shaded = false
+
+[node name="NameLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.26, 0.06, -0.22)
+pixel_size = 0.0044
+text = "Pawn"
+font_size = 38
+outline_size = 6
+
+[node name="CostLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.26, 0.06, 0.08)
+pixel_size = 0.0044
+modulate = Color(1, 0.82, 0.24, 1)
+text = "1g"
+font_size = 38
+outline_size = 6
+
+[node name="StatsLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.26, 0.06, 0.34)
+pixel_size = 0.0034
+modulate = Color(0.76, 0.84, 0.94, 0.92)
+text = "HP100 · A20"
+font_size = 30
+outline_size = 5
+
+[node name="HoverFrame" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.062, 0)
+visible = false
+
+[node name="North" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.53)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="South" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.53)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="West" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="East" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="ClickBody" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ClickBody"]
+shape = SubResource("BoxShape3D_click")

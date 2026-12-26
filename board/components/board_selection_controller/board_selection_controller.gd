@@ -9,6 +9,7 @@ signal tile_deselected()
 var _occupancy: BoardOccupancy = null
 var _highlighter: BoardHighlighter = null
 var _selected_unit: BaseUnit = null
+var _tile_interceptor: Callable = Callable()
 
 
 func setup(occupancy: BoardOccupancy, highlighter: BoardHighlighter) -> void:
@@ -16,6 +17,10 @@ func setup(occupancy: BoardOccupancy, highlighter: BoardHighlighter) -> void:
 	assert(highlighter != null, "BoardSelectionController requires BoardHighlighter.")
 	_occupancy = occupancy
 	_highlighter = highlighter
+
+
+func set_tile_interceptor(interceptor: Callable) -> void:
+	_tile_interceptor = interceptor
 
 
 func get_selected_unit() -> BaseUnit:
@@ -26,6 +31,8 @@ func activate_tile(tile: Vector2i) -> void:
 	assert(_occupancy != null, "BoardSelectionController requires BoardOccupancy.")
 	assert(_highlighter != null, "BoardSelectionController requires BoardHighlighter.")
 	if not _occupancy.is_in_bounds(tile):
+		return
+	if _tile_interceptor.is_valid() and bool(_tile_interceptor.call(tile)):
 		return
 
 	if _selected_unit != null:

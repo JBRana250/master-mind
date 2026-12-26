@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Master Mind</title>
-  <meta name="description" content="Godot 4.8 tactical chess autobattler (P1.1-P1.4) with interactive web preview and project archive download." />
+  <meta name="description" content="Godot 4.8 tactical chess autobattler with 3D bench and shop board extensions." />
   <meta property="og:title" content="Master Mind" />
-  <meta property="og:description" content="Godot 4.8 tactical chess autobattler (P1.1-P1.4) with interactive web preview and project archive download." />
+  <meta property="og:description" content="Godot 4.8 tactical chess autobattler with 3D bench and shop board extensions." />
   <style>
     :root {
       color-scheme: dark;
@@ -19,12 +19,12 @@
       --text-muted: #9fb0c6;
       --tile-light: #e6dbc7;
       --tile-dark: #596678;
-      --frame-wood: #2e2621;
       --accent-gold: #fac729;
       --accent-deploy: rgba(46, 158, 230, 0.36);
       --accent-move: rgba(41, 214, 112, 0.56);
       --accent-capture: rgba(240, 56, 66, 0.62);
       --accent-selected: rgba(250, 199, 41, 0.62);
+      --tile-size: min(5.8vw, 56px);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -53,7 +53,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 18px;
+      padding: 10px 16px;
       background: var(--panel-bg);
       border-bottom: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
@@ -61,27 +61,13 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .brand h1 {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .brand p {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
+    .brand h1 { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    .brand p { font-size: 11px; color: var(--text-muted); }
 
     .actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
@@ -92,7 +78,7 @@
       color: var(--text-main);
       font-size: 12px;
       font-weight: 600;
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 6px;
       cursor: pointer;
       text-decoration: none;
@@ -101,32 +87,11 @@
       gap: 6px;
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
-
-    button:hover, .btn:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
-    button:active, .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: #e5a91f;
-      color: #14171d;
-      border-color: #f6c94c;
-    }
-
-    .btn-primary:hover {
-      background: #f5bc31;
-      border-color: #ffe07c;
-    }
-
-    .btn-active {
-      background: rgba(46, 158, 230, 0.28);
-      border-color: rgba(88, 190, 255, 0.72);
-      color: #d7f0ff;
-    }
+    button:hover, .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+    button:active, .btn:active { transform: translateY(1px); }
+    .btn-primary { background: #e5a91f; color: #14171d; border-color: #f6c94c; }
+    .btn-primary:hover { background: #f5bc31; border-color: #ffe07c; }
+    .btn-active { background: rgba(46, 158, 230, 0.28); border-color: rgba(88, 190, 255, 0.72); color: #d7f0ff; }
 
     .viewport {
       flex: 1;
@@ -135,7 +100,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      perspective: 1100px;
+      perspective: 1200px;
       touch-action: none;
     }
 
@@ -145,8 +110,20 @@
       will-change: transform;
     }
 
+    /* Unified 3D tabletop: Main Board + Bench (+Z player side) + Shop Rack (+X right side) */
+    .tabletop-3d {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: auto auto;
+      gap: 10px;
+      align-items: start;
+      transform-style: preserve-3d;
+    }
+
     .board-frame {
-      padding: 16px;
+      grid-column: 1;
+      grid-row: 1;
+      padding: 14px;
       border-radius: 10px;
       background: linear-gradient(145deg, #3c312a, #241d19);
       box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -156,7 +133,6 @@
     }
 
     .board-grid {
-      --tile-size: min(9.2vw, 70px);
       display: grid;
       grid-template-columns: repeat(8, var(--tile-size));
       grid-template-rows: repeat(8, var(--tile-size));
@@ -166,11 +142,6 @@
       border-radius: 4px;
       transform-style: preserve-3d;
       position: relative;
-    }
-
-    @media (max-width: 640px) {
-      .board-grid { --tile-size: min(10.6vw, 48px); }
-      .board-frame { padding: 10px; }
     }
 
     .tile {
@@ -183,7 +154,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .tile.light { background: var(--tile-light); }
     .tile.dark { background: var(--tile-dark); }
 
@@ -224,6 +194,176 @@
     }
     .tile.is-hovered .tile-hover { opacity: 1; }
 
+    /* 3D Bench tray extended from player side */
+    .bench-tray-3d {
+      grid-column: 1;
+      grid-row: 2;
+      padding: 10px 14px 12px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #322923, #1e1916);
+      border: 1px solid rgba(180, 148, 92, 0.28);
+      border-top: 3px solid #755b3a;
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.56);
+      transform-style: preserve-3d;
+      position: relative;
+    }
+
+    .tray-caption {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(215, 226, 244, 0.78);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .bench-grid-3d {
+      display: grid;
+      grid-template-columns: repeat(8, var(--tile-size));
+      gap: 2px;
+      background: #171c24;
+      padding: 2px;
+      border-radius: 4px;
+      transform-style: preserve-3d;
+    }
+
+    .bench-tile-3d {
+      position: relative;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      cursor: pointer;
+      transform-style: preserve-3d;
+      background: #3a4659;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bench-tile-3d.dark { background: #2c3544; }
+    .bench-tile-3d:hover { border-color: rgba(255, 250, 220, 0.9); }
+    .bench-tile-3d.is-selected {
+      box-shadow: inset 0 0 0 3px var(--accent-gold);
+      background: #4e4933;
+    }
+
+    /* 3D Shop merchant rack attached to the right side */
+    .shop-rack-3d {
+      grid-column: 2;
+      grid-row: 1;
+      width: calc(var(--tile-size) * 2.45);
+      height: 100%;
+      padding: 12px 11px;
+      border-radius: 10px;
+      background: linear-gradient(155deg, #3c2f24, #221a14);
+      border: 1px solid rgba(202, 162, 86, 0.34);
+      border-left: 3px solid #96743c;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transform-style: preserve-3d;
+    }
+
+    .shop-plaque-3d {
+      padding: 7px 8px;
+      border-radius: 5px;
+      background: #1b202b;
+      border: 1px solid rgba(250, 199, 41, 0.45);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--accent-gold);
+      cursor: pointer;
+    }
+    .shop-plaque-3d:hover { background: #252c3b; }
+
+    .shop-pedestals-3d {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transform-style: preserve-3d;
+    }
+
+    .shop-pedestal-3d {
+      position: relative;
+      flex: 1;
+      min-height: calc(var(--tile-size) * 0.92);
+      border-radius: 5px;
+      background: #2f2a27;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+    .shop-pedestal-3d:hover:not(.is-sold) {
+      border-color: var(--accent-gold);
+      background: #3d352d;
+    }
+    .shop-pedestal-3d.is-sold {
+      background: #1b1a1a;
+      opacity: 0.5;
+      cursor: default;
+    }
+    .shop-pedestal-3d.is-unaffordable {
+      opacity: 0.62;
+    }
+
+    .pedestal-sprite {
+      position: relative;
+      width: calc(var(--tile-size) * 0.92);
+      height: calc(var(--tile-size) * 0.92);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      transform-origin: center bottom;
+      z-index: 6;
+    }
+    .pedestal-sprite img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.52));
+    }
+
+    .pedestal-info {
+      text-align: right;
+      line-height: 1.2;
+      pointer-events: none;
+    }
+    .pedestal-name { font-size: 11px; font-weight: 700; color: #f8fafc; }
+    .pedestal-cost { font-size: 11px; font-weight: 800; color: var(--accent-gold); }
+    .pedestal-stats { font-size: 9px; color: #9fb0c6; }
+
+    .shop-controls-3d {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .rack-btn-3d {
+      padding: 7px 4px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #2b4e40;
+      color: #e2f9ee;
+    }
+    .rack-btn-3d:hover { filter: brightness(1.12); }
+    .rack-btn-3d.lock-btn { background: #333c4e; color: #e2e8f0; }
+    .rack-btn-3d.lock-btn.is-locked { background: #b5841d; color: #16130d; border-color: #f6c94c; }
+    .rack-btn-3d.is-disabled { background: #262930; color: #717c8e; cursor: not-allowed; }
+
     .unit-billboard {
       position: absolute;
       left: 50%;
@@ -239,7 +379,6 @@
       z-index: 5;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
     }
-
     .unit-billboard img {
       width: 100%;
       height: 100%;
@@ -247,15 +386,12 @@
       filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.38));
       animation: unit-bob 2.6s ease-in-out infinite;
     }
-
     .unit-billboard.enemy img {
       filter: sepia(0.35) saturate(2.8) hue-rotate(308deg) brightness(0.92) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
     }
-
     .unit-billboard.hit img {
       filter: brightness(3.2) contrast(0.4) drop-shadow(0 0 10px rgba(255, 255, 255, 0.95)) !important;
     }
-
     .unit-billboard.selected img {
       animation: unit-hover 1.4s ease-in-out infinite;
     }
@@ -283,7 +419,8 @@
       transform: scale(0.9);
       transition: opacity 0.12s ease, transform 0.15s ease;
     }
-    .tile.has-selected-unit .unit-ring {
+    .tile.has-selected-unit .unit-ring,
+    .bench-tile-3d.is-selected .unit-ring {
       opacity: 1;
       transform: scale(1);
     }
@@ -292,7 +429,6 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-2.5px); }
     }
-
     @keyframes unit-hover {
       0%, 100% { transform: translateY(-8px); }
       50% { transform: translateY(-12px); }
@@ -303,7 +439,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      padding: 10px 18px;
+      padding: 8px 16px;
       background: var(--panel-bg);
       border-top: 1px solid var(--panel-border);
       backdrop-filter: blur(10px);
@@ -313,34 +449,17 @@
       flex-wrap: wrap;
     }
 
-    .legend {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 2px;
-      display: inline-block;
-    }
+    .legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
     .swatch.deploy { background: #2e9ee6; }
     .swatch.move { background: #29d670; }
     .swatch.capture { background: #f03842; }
     .swatch.selected { background: #fac729; }
-    .swatch.hover { border: 2px solid #fffadc; background: transparent; }
+    .selection-readout { color: var(--text-main); font-weight: 600; }
 
-    .selection-readout {
-      color: var(--text-main);
-      font-weight: 600;
+    @media (max-width: 720px) {
+      :root { --tile-size: min(7.4vw, 38px); }
     }
   </style>
 </head>
@@ -348,23 +467,44 @@
   <div class="app">
     <header class="topbar">
       <div class="brand">
-        <h1>Master Mind — P1.1–P1.4 Board Preview</h1>
-        <p>Live web preview using the Godot repo's SVG sprites &amp; <code>data/troops.json</code> rules</p>
+        <h1>Master Mind — 3D Board, Bench &amp; Shop Rack</h1>
+        <p>Bench extends from the player's side · Shop rack attaches to the right side of the board</p>
       </div>
       <div class="actions">
+        <button id="shopLvBtn" title="Cycle Shop Level (uses data/shop_odds.json)">Shop Lv: 1</button>
+        <button id="repositionBtn" title="Toggle free deployment repositioning">Reposition: Off</button>
         <button id="toggleDeployBtn" class="btn-active" title="Shortcut: Tab">Deployment: On</button>
         <button id="rotLeftBtn" title="Shortcut: Q">Rotate ⟲</button>
         <button id="rotRightBtn" title="Shortcut: E">Rotate ⟳</button>
         <button id="resetCamBtn" title="Shortcut: R">Reset Cam</button>
-        <button id="resetBoardBtn">Reset Pieces</button>
-        <a id="downloadZipBtn" class="btn btn-primary" href="/download/master-mind-p1.zip" download>Download Godot .zip</a>
+        <button id="resetBoardBtn">Reset</button>
+        <a id="downloadZipBtn" class="btn btn-primary" href="/download/master-mind-p2.zip" download>Download Godot .zip</a>
       </div>
     </header>
 
     <main class="viewport" id="viewport">
       <div class="board-rig" id="boardRig">
-        <div class="board-frame">
-          <div class="board-grid" id="boardGrid"></div>
+        <div class="tabletop-3d">
+          <div class="board-frame">
+            <div class="board-grid" id="boardGrid"></div>
+          </div>
+
+          <div class="shop-rack-3d">
+            <div class="shop-plaque-3d" id="shopPlaque" title="Click to cycle Shop Level">SHOP · 10g · Lv.1</div>
+            <div class="shop-pedestals-3d" id="shopRow"></div>
+            <div class="shop-controls-3d">
+              <div class="rack-btn-3d" id="rerollBtn">Reroll 2g</div>
+              <div class="rack-btn-3d lock-btn" id="lockBtn">Lock</div>
+            </div>
+          </div>
+
+          <div class="bench-tray-3d">
+            <div class="tray-caption">
+              <span id="benchCountLabel">BENCH · 0/8</span>
+              <span>Click bench unit → deployment tile</span>
+            </div>
+            <div class="bench-grid-3d" id="benchRow"></div>
+          </div>
         </div>
       </div>
     </main>
@@ -375,9 +515,9 @@
         <span class="legend-item"><span class="swatch move"></span>Legal Move</span>
         <span class="legend-item"><span class="swatch capture"></span>Capture</span>
         <span class="legend-item"><span class="swatch selected"></span>Selected</span>
-        <span class="legend-item"><span class="swatch hover"></span>Hover</span>
       </div>
-      <div class="selection-readout" id="statusText">Click a unit (try Player Pawn at 2,3) · WASD/Arrows + Enter/Esc · Wheel/Q/E/R</div>
+      <div class="selection-readout" id="statusText">Click a Pawn pedestal on the right-side shop rack to buy &amp; merge into ★★!</div>
+      <div id="eventLogText">Ready</div>
     </footer>
   </div>
 

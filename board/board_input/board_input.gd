@@ -6,6 +6,12 @@ extends Node
 signal tile_hovered(tile: Vector2i)
 signal tile_unhovered()
 signal tile_activated(tile: Vector2i)
+signal bench_slot_hovered(slot_index: int)
+signal bench_slot_activated(slot_index: int)
+signal shop_slot_hovered(slot_index: int)
+signal shop_slot_activated(slot_index: int)
+signal shop_action_activated(action_id: StringName)
+signal extension_unhovered()
 signal cancel_requested()
 signal toggle_deployment_requested()
 
@@ -19,6 +25,7 @@ const TAP_DRAG_THRESHOLD := 18.0
 
 var _camera: Camera3D
 var _hovered_tile: Variant = null
+var _hovered_ext: Dictionary = {}
 var _mouse_press_pos: Vector2 = Vector2.ZERO
 var _mouse_pressed: bool = false
 var _touch_press_positions: Dictionary = {}
@@ -127,19 +134,45 @@ func _is_action_just_pressed(event: InputEvent, primary: StringName, fallback: S
 
 
 func _activate_at_screen_pos(screen_pos: Vector2) -> void:
-	var hit = _raycast_tile(screen_pos)
-	if hit is Vector2i:
-		cursor_pos = hit
-		_set_hovered_tile(hit)
-		tile_activated.emit(hit)
-	else:
-		_set_hovered_tile(null)
-		cancel_requested.emit()
+	var hit := _raycast_target(screen_pos)
+	var kind := str(hit.get("kind", ""))
+	match kind:
+		"tile":
+			var tile: Vector2i = hit["tile"]
+			cursor_pos = tile
+			_set_hovered_extension({})
+			_set_hovered_tile(tile)
+			tile_activated.emit(tile)
+		"bench":
+			_set_hovered_tile(null)
+			_set_hovered_extension(hit)
+			bench_slot_activated.emit(int(hit["index"]))
+		"shop":
+			_set_hovered_tile(null)
+			_set_hovered_extension(hit)
+			shop_slot_activated.emit(int(hit["index"]))
+		"shop_action":
+			_set_hovered_tile(null)
+			_set_hovered_extension({})
+			shop_action_activated.emit(hit["action"] as StringName)
+		_:
+			_set_hovered_tile(null)
+			_set_hovered_extension({})
+			cancel_requested.emit()
 
 
 func _update_hover_from_screen_pos(screen_pos: Vector2) -> void:
-	var hit = _raycast_tile(screen_pos)
-	_set_hovered_tile(hit)
+	var hit := _raycast_target(screen_pos)
+	var kind := str(hit.get("kind", ""))
+	if kind == "tile":
+		_set_hovered_extension({})
+		_set_hovered_tile(hit["tile"])
+	elif kind == "bench" or kind == "shop":
+		_set_hovered_tile(null)
+		_set_hovered_extension(hit)
+	else:
+		_set_hovered_tile(null)
+		_set_hovered_extension({})
 
 
 func _set_hovered_tile(new_tile: Variant) -> void:
@@ -152,9 +185,22 @@ func _set_hovered_tile(new_tile: Variant) -> void:
 		tile_unhovered.emit()
 
 
-func _raycast_tile(screen_pos: Vector2) -> Variant:
+func _set_hovered_extension(hit: Dictionary) -> void:
+	if _hovered_ext.get("kind", "") == hit.get("kind", "") and _hovered_ext.get("index", -1) == hit.get("index", -1):
+		return
+	_hovered_ext = hit
+	var kind := str(hit.get("kind", ""))
+	if kind == "bench":
+		bench_slot_hovered.emit(int(hit["index"]))
+	elif kind == "shop":
+		shop_slot_hovered.emit(int(hit["index"]))
+	else:
+		extension_unhovered.emit()
+
+
+func _raycast_target(screen_pos: Vector2) -> Dictionary:
 	if _camera == null or not is_inside_tree():
-		return null
+		return {}
 	var origin := _camera.project_ray_origin(screen_pos)
 	var direction := _camera.project_ray_normal(screen_pos)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * RAY_LENGTH, TILE_COLLISION_MASK)
@@ -163,10 +209,22 @@ func _raycast_tile(screen_pos: Vector2) -> Variant:
 	var space_state := _camera.get_world_3d().direct_space_state
 	var result := space_state.intersect_ray(query)
 	if result.is_empty():
-		return null
+		return {}
 	var collider: Object = result.get("collider")
-	if collider != null and collider.has_meta(&"board_tile"):
+	if collider == null:
+		return {}
+	if collider.has_meta(&"board_tile"):
 		var tile_node := collider.get_meta(&"board_tile") as BoardTile
 		if tile_node != null:
-			return tile_node.grid_pos
-	return null
+			return {"kind": "tile", "tile": tile_node.grid_pos}
+	if collider.has_meta(&"bench_slot"):
+		var bench_node := collider.get_meta(&"bench_slot") as BenchSlot
+		if bench_node != null:
+			return {"kind": "bench", "index": bench_node.slot_index}
+	if collider.has_meta(&"shop_slot"):
+		var shop_node := collider.get_meta(&"shop_slot") as ShopOfferSlot
+		if shop_node != null:
+			return {"kind": "shop", "index": shop_node.slot_index}
+	if collider.has_meta(&"shop_action"):
+		return {"kind": "shop_action", "action": collider.get_meta(&"shop_action")}
+	return {}

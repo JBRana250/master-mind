@@ -11,6 +11,10 @@
 [ext_resource type="PackedScene" path="res://board/components/board_highlighter/board_highlighter.tscn" id="9_board_highlighter"]
 [ext_resource type="PackedScene" path="res://board/components/board_occupancy/board_occupancy.tscn" id="10_board_occupancy"]
 [ext_resource type="PackedScene" path="res://board/components/board_selection_controller/board_selection_controller.tscn" id="11_board_selection_controller"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="12_hud_scene"]
+[ext_resource type="PackedScene" path="res://ui/bench/bench.tscn" id="13_bench_scene"]
+[ext_resource type="PackedScene" path="res://shop/shop/shop.tscn" id="14_shop_scene"]
+[ext_resource type="Script" path="res://board/shop_phase_coordinator.gd" id="15_shop_phase_coordinator"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env"]
 sky_top_color = Color(0.14, 0.19, 0.28, 1)
@@ -1012,5 +1016,26 @@ grid_pos = Vector2i(4, 7)
 [node name="BoardSelectionController" parent="Components" unique_id=959636747 instance=ExtResource("11_board_selection_controller")]
 
 [node name="BoardCameraRig" parent="." unique_id=56417508 instance=ExtResource("3_camera_rig")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 0.72)
 
 [node name="BoardInput" parent="." unique_id=1359429227 instance=ExtResource("4_board_input")]
+
+[node name="Bench" parent="." instance=ExtResource("13_bench_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.06)
+
+[node name="Shop" parent="." instance=ExtResource("14_shop_scene")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.38, 0, 0)
+
+[node name="BenchUnits" type="Node3D" parent="."]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="Hud" parent="UILayer" instance=ExtResource("12_hud_scene")]
+
+[node name="ShopPhaseCoordinator" type="Node" parent="." node_paths=PackedStringArray("board", "shop", "bench", "hud", "bench_units_root")]
+script = ExtResource("15_shop_phase_coordinator")
+board = NodePath("..")
+shop = NodePath("../Shop")
+bench = NodePath("../Bench")
+hud = NodePath("../UILayer/Hud")
+bench_units_root = NodePath("../BenchUnits")
