@@ -52,15 +52,9 @@ func _announce_initial_placements() -> void:
 func set_phase_locked(locked: bool) -> void:
 	_phase_locked = locked
 	if locked:
-		transfer_service.clear_selection_and_reposition()
+		transfer_service.clear_bench_selection()
 	elif board != null and board.selection_controller != null:
 		board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
-
-
-func set_reposition_mode(active: bool) -> void:
-	if _phase_locked:
-		return
-	transfer_service.set_reposition_mode(active)
 
 
 func resolve_all_merges() -> int:
@@ -94,7 +88,6 @@ func _sync_hud() -> void:
 	#)
 	#hud.set_shop_level_text(shop.offer_state.get_shop_level())
 	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
-	hud.set_reposition_active(transfer_service.is_reposition_mode())
 
 
 func _set_feedback(message: String) -> void:
@@ -115,7 +108,6 @@ func _connect_signals() -> void:
 	merge_service.roster_changed.connect(_sync_hud)
 	transfer_service.status_reported.connect(_set_feedback)
 	transfer_service.roster_changed.connect(_sync_hud)
-	transfer_service.reposition_mode_changed.connect(_on_reposition_mode_changed)
 	transfer_service.event_suppression_changed.connect(_on_event_suppression_changed)
 	transfer_service.board_swap_completed.connect(_on_board_swap_completed)
 	if board.board_input != null:
@@ -126,14 +118,8 @@ func _connect_signals() -> void:
 		board.board_input.shop_action_activated.connect(shop.trigger_action)
 		board.board_input.extension_unhovered.connect(_on_extension_unhovered)
 	if hud != null:
-		hud.toggle_reposition_pressed.connect(set_reposition_mode)
 		hud.toggle_deployment_pressed.connect(board.highlighter.toggle_deployment_visible)
 		hud.cycle_shop_level_pressed.connect(_on_cycle_shop_level)
-
-
-func _on_reposition_mode_changed(active: bool) -> void:
-	if hud != null:
-		hud.set_reposition_active(active)
 
 
 func _on_event_suppression_changed(suppressed: bool) -> void:

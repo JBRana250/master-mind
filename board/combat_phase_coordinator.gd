@@ -143,6 +143,7 @@ func _on_enter_defeat() -> void:
 
 
 func _on_enter_next_stage(player_won: bool) -> void:
+	board.deselect_current()
 	combat_controller.end_and_reset()
 	# Surviving enemies may stand on the squad's start tiles; remove them first.
 	stage_manager.clear_enemies()

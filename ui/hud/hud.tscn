@@ -28,7 +28,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "reposition_button", "deployment_button", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "deployment_button", "stage_label", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,11 +39,11 @@ mouse_filter = 2
 script = ExtResource("1_script")
 phase_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel")
 gold_label = NodePath("VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel")
-reposition_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/RepositionButton")
 deployment_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/DeploymentButton")
+stage_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel")
 fight_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton")
 pass_turn_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton")
-synergy_badges_root = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow")
+synergy_badges_root = NodePath("VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges")
 turn_queue_strip = NodePath("VBoxContainer/TurnQueueStrip")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=906015558]
@@ -104,13 +104,6 @@ custom_minimum_size = Vector2(124, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Start Combat"
-
-[node name="RepositionButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1136649822]
-custom_minimum_size = Vector2(118, 28)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-toggle_mode = true
-text = "Reposition: Off"
 
 [node name="DeploymentButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=69645607]
 custom_minimum_size = Vector2(122, 28)
@@ -203,10 +196,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -562.0
-offset_top = 146.0
-offset_right = -298.0
-offset_bottom = 310.0
+offset_left = -564.0
+offset_top = -80.0
+offset_right = -300.0
+offset_bottom = 84.0
 grow_horizontal = 2
 grow_vertical = 2
 enabled = true

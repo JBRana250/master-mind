@@ -2,7 +2,6 @@ class_name Hud
 extends Control
 ## Lightweight in-game HUD showing phase, gold, counts, synergy tiers, stage selector, and combat buttons.
 
-signal toggle_reposition_pressed(active: bool)
 signal toggle_deployment_pressed()
 signal cycle_shop_level_pressed()
 signal cycle_stage_pressed()
@@ -12,12 +11,11 @@ signal pass_turn_pressed()
 @export_group("Scene References")
 @export var phase_label: Label
 @export var gold_label: Label
-@export var reposition_button: Button
 @export var deployment_button: Button
 @export var stage_label: Label
 @export var fight_button: Button
 @export var pass_turn_button: Button
-@export var synergy_badges_root: HBoxContainer
+@export var synergy_badges_root: VBoxContainer
 @export var turn_queue_strip: TurnQueueStrip
 
 var _badge_panels: Array[PanelContainer] = []
@@ -30,8 +28,6 @@ func _ready() -> void:
 	_resolve_fallback_nodes()
 	_cache_synergy_badges()
 	_init_badge_styles()
-	if reposition_button != null and not reposition_button.toggled.is_connected(_on_reposition_toggled):
-		reposition_button.toggled.connect(_on_reposition_toggled)
 	if deployment_button != null and not deployment_button.pressed.is_connected(_on_deployment_pressed):
 		deployment_button.pressed.connect(_on_deployment_pressed)
 	if fight_button != null and not fight_button.pressed.is_connected(_on_fight_pressed):
@@ -48,12 +44,6 @@ func set_phase_text(phase_name: String) -> void:
 func set_gold(amount: int) -> void:
 	if gold_label != null:
 		gold_label.text = "%dg" % amount
-
-func set_reposition_active(active: bool) -> void:
-	if reposition_button != null:
-		reposition_button.set_pressed_no_signal(active)
-		reposition_button.text = "Reposition: On" if active else "Reposition: Off"
-
 
 func set_deployment_visible(_is_visible: bool) -> void:
 	if deployment_button != null:
@@ -74,10 +64,6 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label:
 	var in_victory := phase_name == "VICTORY"
 	var in_defeat := phase_name == "DEFEAT"
 	var in_result := phase_name == "RESULT" or in_victory or in_defeat
-	if reposition_button != null:
-		reposition_button.disabled = not in_shop
-	if stage_label != null:
-		stage_label.disabled = not in_shop
 	if pass_turn_button != null:
 		pass_turn_button.visible = in_combat and is_player_turn
 	if fight_button != null:
@@ -155,26 +141,21 @@ func _make_badge_style(bg: Color, border: Color) -> StyleBoxFlat:
 
 func _resolve_fallback_nodes() -> void:
 	if phase_label == null:
-		phase_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/PhaseLabel") as Label
+		phase_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel") as Label
 	if gold_label == null:
-		gold_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/GoldLabel") as Label
-	if reposition_button == null:
-		reposition_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/RepositionButton") as Button
+		gold_label = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel") as Label
 	if deployment_button == null:
-		deployment_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/DeploymentButton") as Button
+		deployment_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/DeploymentButton") as Button
 	if stage_label == null:
-		stage_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/StageLabel") as Label
+		stage_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel") as Label
 	if fight_button == null:
-		fight_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/FightButton") as Button
+		fight_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton") as Button
 	if pass_turn_button == null:
-		pass_turn_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/PassTurnButton") as Button
+		pass_turn_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton") as Button
 	if synergy_badges_root == null:
-		synergy_badges_root = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/SynergyBadges") as HBoxContainer
-
-
-func _on_reposition_toggled(toggled_on: bool) -> void:
-	set_reposition_active(toggled_on)
-	toggle_reposition_pressed.emit(toggled_on)
+		synergy_badges_root = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges") as VBoxContainer
+	if turn_queue_strip == null:
+		turn_queue_strip = get_node_or_null(^"VBoxContainer/TurnQueueStrip") as TurnQueueStrip
 
 
 func _on_deployment_pressed() -> void:

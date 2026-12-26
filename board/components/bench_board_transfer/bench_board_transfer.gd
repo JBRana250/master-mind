@@ -1,11 +1,10 @@
 class_name BenchBoardTransfer
 extends Node
-## Extracted ShopPhaseCoordinator component managing bench selection, reposition mode,
+## Extracted ShopPhaseCoordinator component managing bench selection,
 ## bench ↔ board deployment/swapping, bench reordering, and board unit repositioning.
 
 signal status_reported(message: String)
 signal roster_changed()
-signal reposition_mode_changed(active: bool)
 signal board_swap_completed(unit_a: BaseUnit, tile_a: Vector2i, unit_b: BaseUnit, tile_b: Vector2i)
 signal event_suppression_changed(suppressed: bool)
 
@@ -13,33 +12,12 @@ var _board: Board = null
 var _bench: Bench = null
 var _bench_units_root: Node3D = null
 var _selected_bench_slot: int = -1
-var _reposition_mode: bool = false
 
 
 func setup(board: Board, bench: Bench, bench_units_root: Node3D) -> void:
 	_board = board
 	_bench = bench
 	_bench_units_root = bench_units_root
-
-
-func is_reposition_mode() -> bool:
-	return _reposition_mode
-
-
-func set_reposition_mode(active: bool) -> void:
-	_reposition_mode = active
-	reposition_mode_changed.emit(active)
-	if active and _board != null and _board.highlighter != null:
-		_board.highlighter.set_deployment_visible(true)
-		status_reported.emit("Reposition mode ON — click player unit then deployment tile.")
-	else:
-		status_reported.emit("Reposition mode OFF — normal move/attack preview.")
-
-
-func clear_selection_and_reposition() -> void:
-	_reposition_mode = false
-	clear_bench_selection()
-	reposition_mode_changed.emit(false)
 
 
 func clear_bench_selection() -> void:
@@ -93,17 +71,16 @@ func intercept_board_tile_activation(tile: Vector2i) -> bool:
 		_deploy_or_swap_bench_to_board(_selected_bench_slot, tile)
 		return true
 
-	# Reposition mode: freely move/swap player units across deployment tiles.
-	if _reposition_mode:
-		var selected := _board.selection_controller.get_selected_unit()
-		if selected != null and selected.is_player() and tile_node.is_deployment_tile:
-			var occupant := _board.occupancy.get_unit_at(tile)
-			if occupant == null:
-				_move_board_unit_to_tile(selected, tile)
-				return true
-			if occupant != selected and occupant.is_player():
-				_swap_board_units(selected, occupant)
-				return true
+	# Out of combat, a selected player unit moves or swaps within the deployment zone.
+	var selected := _board.selection_controller.get_selected_unit()
+	if selected != null and selected.is_player() and tile_node.is_deployment_tile:
+		var occupant := _board.occupancy.get_unit_at(tile)
+		if occupant == null:
+			_move_board_unit_to_tile(selected, tile)
+			return true
+		if occupant != selected and occupant.is_player():
+			_swap_board_units(selected, occupant)
+			return true
 
 	return false
 
