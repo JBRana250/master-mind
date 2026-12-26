@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop/components/shop_offer_state/shop_offer_state.gd" id="1_script"]
+
+[node name="ShopOfferState" type="Node"]
+script = ExtResource("1_script")
