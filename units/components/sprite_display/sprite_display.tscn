@@ -39,3 +39,14 @@ outline_modulate = Color(0.08, 0.1, 0.14, 0.95)
 text = "★"
 font_size = 42
 outline_size = 10
+
+[node name="HpLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+billboard = 2
+render_priority = 2
+modulate = Color(0.84, 0.98, 0.84, 0.96)
+outline_modulate = Color(0.06, 0.08, 0.12, 0.96)
+text = "100/100"
+font_size = 24
+outline_size = 8
+

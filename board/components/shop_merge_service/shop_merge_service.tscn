@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board/components/shop_merge_service/shop_merge_service.gd" id="1_script"]
+
+[node name="ShopMergeService" type="Node"]
+script = ExtResource("1_script")

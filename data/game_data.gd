@@ -61,6 +61,11 @@ func get_synergy(id: String) -> Dictionary:
 	return _find("synergies", "synergies", "id", id)
 
 
+func get_synergies() -> Array:
+	return _entries("synergies", "synergies")
+
+
+
 func get_shop_config() -> Dictionary:
 	return _data.get("shop_odds", {}).duplicate(true)
 

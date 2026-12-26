@@ -29,3 +29,14 @@ signal combat_started(stage_id: String)
 signal turn_started(unit: Node, turn_number: int)
 signal turn_ended(unit: Node, turn_number: int)
 signal combat_ended(player_won: bool)
+
+# Synergies (emitter: synergy tracker / combat coordinator)
+signal synergies_updated(active_synergies: Array[Dictionary])
+
+# Combat resolution (emitter: combat controller)
+signal damage_dealt(attacker: Node, defender: Node, amount: int, remaining_hp: int)
+signal unit_defeated(unit: Node, tile: Vector2i)
+
+# Stages (emitter: stage / combat coordinator)
+signal stage_changed(stage_id: String, stage_type: String)
+

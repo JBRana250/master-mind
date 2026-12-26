@@ -1,6 +1,46 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://combat/combat_controller/combat_controller.gd" id="1_script"]
+[ext_resource type="Script" path="res://combat/combat_controller/combat_controller.gd" id="1_controller"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/combat_state_machine.gd" id="2_sm"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/inactive_state.gd" id="3_inactive"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/starting_state.gd" id="4_starting"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/next_turn_state.gd" id="5_next_turn"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/player_turn_state.gd" id="6_player_turn"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/enemy_turn_state.gd" id="7_enemy_turn"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/resolving_action_state.gd" id="8_resolving"]
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/ended_state.gd" id="9_ended"]
+[ext_resource type="PackedScene" path="res://combat/combat_controller/components/combat_action_runner/combat_action_runner.tscn" id="10_action_runner"]
 
-[node name="CombatController" type="Node"]
-script = ExtResource("1_script")
+[node name="CombatController" type="Node" node_paths=PackedStringArray("state_machine", "action_runner")]
+script = ExtResource("1_controller")
+state_machine = NodePath("Components/CombatStateMachine")
+action_runner = NodePath("Components/CombatActionRunner")
+
+[node name="Components" type="Node" parent="."]
+
+[node name="CombatActionRunner" parent="Components" instance=ExtResource("10_action_runner")]
+
+[node name="CombatStateMachine" type="Node" parent="Components"]
+script = ExtResource("2_sm")
+initial_state = NodePath("Inactive")
+
+[node name="Inactive" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("3_inactive")
+
+[node name="Starting" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("4_starting")
+
+[node name="NextTurn" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("5_next_turn")
+
+[node name="PlayerTurn" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("6_player_turn")
+
+[node name="EnemyTurn" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("7_enemy_turn")
+
+[node name="ResolvingAction" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("8_resolving")
+
+[node name="Ended" type="Node" parent="Components/CombatStateMachine"]
+script = ExtResource("9_ended")

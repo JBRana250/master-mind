@@ -61,10 +61,13 @@ func _ready() -> void:
 			grid_position.grid_pos_changed.connect(_on_grid_pos_changed)
 
 	if stats_component != null:
+		if not stats_component.hp_changed.is_connected(_on_hp_changed):
+			stats_component.hp_changed.connect(_on_hp_changed)
 		stats_component.troop_id = troop_id
 		stats_component.star = star
 		if not stats_component.defeated.is_connected(_on_stats_defeated):
 			stats_component.defeated.connect(_on_stats_defeated)
+		_on_hp_changed(stats_component.hp, stats_component.max_hp)
 
 	if Engine.is_editor_hint():
 		return
@@ -171,6 +174,11 @@ func _on_grid_pos_changed(_previous: Vector2i, current: Vector2i) -> void:
 
 func _on_state_changed(previous: StringName, current: StringName) -> void:
 	state_changed.emit(previous, current)
+
+
+func _on_hp_changed(current_hp: int, maximum_hp: int) -> void:
+	if sprite_display != null:
+		sprite_display.set_hp_display(current_hp, maximum_hp)
 
 
 func _on_stats_defeated() -> void:

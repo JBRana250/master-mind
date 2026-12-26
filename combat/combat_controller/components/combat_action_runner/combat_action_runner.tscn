@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://combat/combat_controller/components/combat_action_runner/combat_action_runner.gd" id="1_script"]
+
+[node name="CombatActionRunner" type="Node"]
+script = ExtResource("1_script")
