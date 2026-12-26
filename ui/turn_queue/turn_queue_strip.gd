@@ -18,7 +18,20 @@ func _ready() -> void:
 	_resolve_fallback_nodes()
 	_cache_authored_slots()
 	_init_styles()
+	if not EventBus.combat_queue_updated.is_connected(_on_combat_queue_updated):
+		EventBus.combat_queue_updated.connect(_on_combat_queue_updated)
 	clear_queue()
+
+
+func _exit_tree() -> void:
+	if EventBus.combat_queue_updated.is_connected(_on_combat_queue_updated):
+		EventBus.combat_queue_updated.disconnect(_on_combat_queue_updated)
+
+
+func _on_combat_queue_updated(upcoming: Array, active_unit: Node, round_number: int, turn_number: int) -> void:
+	var typed_upcoming: Array[BaseUnit] = []
+	typed_upcoming.assign(upcoming)
+	update_queue(typed_upcoming, active_unit as BaseUnit, round_number, turn_number)
 
 
 func update_queue(upcoming: Array[BaseUnit], active_unit: BaseUnit, round_number: int, turn_number: int) -> void:

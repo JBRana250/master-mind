@@ -9,16 +9,16 @@ signal state_changed(previous: StringName, current: StringName)
 var current_state: CombatState
 var current_state_name: StringName = &""
 var _states: Dictionary = {}
-var _controller: Node
+var _ctx: CombatContext
 
 
-func setup(owner_controller: Node) -> void:
-	_controller = owner_controller
+func setup(combat_context: CombatContext) -> void:
+	_ctx = combat_context
 	_states.clear()
 	for child in get_children():
 		if child is CombatState:
 			var state := child as CombatState
-			state.controller = _controller
+			state.ctx = _ctx
 			state.state_machine = self
 			var key := StringName(state.name)
 			_states[key] = state
@@ -34,12 +34,12 @@ func setup(owner_controller: Node) -> void:
 		transition_to(first_key)
 
 
-func transition_to(state_name: StringName, context: Dictionary = {}) -> bool:
+func transition_to(state_name: StringName, data: Dictionary = {}) -> bool:
 	if not _states.has(state_name):
 		push_error("CombatStateMachine: unknown state '%s'." % String(state_name))
 		return false
 	var next_state: CombatState = _states[state_name]
-	if current_state == next_state and context.is_empty():
+	if current_state == next_state and data.is_empty():
 		return false
 
 	var previous_name := current_state_name
@@ -47,7 +47,7 @@ func transition_to(state_name: StringName, context: Dictionary = {}) -> bool:
 		current_state.exit()
 	current_state = next_state
 	current_state_name = state_name
-	current_state.enter(context)
+	current_state.enter(data)
 	state_changed.emit(previous_name, current_state_name)
 	return true
 
@@ -57,5 +57,5 @@ func _process(delta: float) -> void:
 		current_state.update(delta)
 
 
-func _on_transition_requested(next_state_name: StringName, context: Dictionary) -> void:
-	transition_to(next_state_name, context)
+func _on_transition_requested(next_state_name: StringName, data: Dictionary) -> void:
+	transition_to(next_state_name, data)

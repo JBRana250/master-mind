@@ -6,28 +6,28 @@ extends CombatState
 var _auto_elapsed: float = 0.0
 
 
-func enter(context: Dictionary = {}) -> void:
-	if controller == null:
+func enter(data: Dictionary = {}) -> void:
+	if ctx == null:
 		transition_requested.emit(&"Inactive", {})
 		return
-	var unit := context.get("unit", null) as BaseUnit
+	var unit := data.get("unit", null) as BaseUnit
 	if unit == null or not is_instance_valid(unit):
 		transition_requested.emit(&"NextTurn", {})
 		return
 	_auto_elapsed = 0.0
-	controller.call("_begin_player_turn", unit)
+	ctx.begin_player_turn(unit)
 
 
 func update(delta: float) -> void:
-	if controller == null or not bool(controller.call("is_auto_play_enabled")):
+	if ctx == null or not ctx.session.auto_play_enabled:
 		_auto_elapsed = 0.0
 		return
 	_auto_elapsed += delta
 	if _auto_elapsed >= auto_action_delay:
 		_auto_elapsed = 0.0
-		controller.call("execute_auto_player_action")
+		ctx.controller.execute_auto_player_action()
 
 
 func exit() -> void:
-	if controller != null:
-		controller.call("_end_player_turn_highlights")
+	if ctx != null:
+		ctx.turn_presenter.end_turn_highlights()

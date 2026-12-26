@@ -42,6 +42,8 @@ signal synergies_updated(active_synergies: Array[Dictionary])
 # Combat resolution (emitter: combat controller)
 signal damage_dealt(attacker: Node, defender: Node, amount: int, remaining_hp: int)
 signal unit_defeated(unit: Node, tile: Vector2i)
+signal combat_status_changed(message: String)
+signal combat_queue_updated(upcoming: Array, active_unit: Node, round_number: int, turn_number: int)
 
 # Stages (emitter: stage / combat coordinator)
 signal stage_changed(stage_id: String, stage_type: String)
