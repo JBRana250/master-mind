@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 [gd_scene format=3 uid="uid://bh7fc4ktn1m20"]
 
 [ext_resource type="Script" uid="uid://csi1btd05qo8o" path="res://board/board/board.gd" id="1_board_script"]
@@ -995,3 +996,11 @@ grid_pos = Vector2i(4, 7)
 [node name="BoardCameraRig" parent="." unique_id=1177145677 instance=ExtResource("3_camera_rig")]
 
 [node name="BoardInput" parent="." unique_id=137679153 instance=ExtResource("4_board_input")]
+=======
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board/board/board.gd" id="1_script"]
+
+[node name="Board" type="Node3D"]
+script = ExtResource("1_script")
+>>>>>>> 92e0a5cfdb36e5ec38577da57806fa0f1eeb994a

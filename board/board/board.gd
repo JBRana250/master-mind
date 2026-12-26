@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 class_name Board
 extends Node3D
 ## Manages the editor-authored 8x8 grid of BoardTile nodes, visual highlight states,
@@ -282,3 +283,7 @@ func _emit_tile_deselected() -> void:
 	var bus := get_node_or_null("/root/EventBus")
 	if bus != null:
 		bus.emit_signal("tile_deselected")
+=======
+extends Node3D
+## Placeholder: the board. Tiles will be authored as nodes in board.tscn, not generated in code.
+>>>>>>> 92e0a5cfdb36e5ec38577da57806fa0f1eeb994a
