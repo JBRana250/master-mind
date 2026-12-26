@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://units/base_unit/base_unit.tscn" id="1_base"]
+[ext_resource type="Script" path="res://units/bishop/bishop.gd" id="2_bishop_script"]
+[ext_resource type="Texture2D" path="res://assets/troops/bishop/bishop.svg" id="3_bishop_sprite"]
+
+[node name="Bishop" instance=ExtResource("1_base")]
+script = ExtResource("2_bishop_script")
+troop_id = "bishop"
+sprite_texture = ExtResource("3_bishop_sprite")
+
+[node name="SpriteDisplay" parent="." index="0"]
+sprite_texture = ExtResource("3_bishop_sprite")
+
+[node name="StatsComponent" parent="." index="3"]
+troop_id = "bishop"

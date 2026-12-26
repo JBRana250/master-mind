@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://units/base_unit/base_unit.tscn" id="1_base"]
+[ext_resource type="Script" path="res://units/knight/knight.gd" id="2_knight_script"]
+[ext_resource type="Texture2D" path="res://assets/troops/knight/knight.svg" id="3_knight_sprite"]
+
+[node name="Knight" instance=ExtResource("1_base")]
+script = ExtResource("2_knight_script")
+troop_id = "knight"
+sprite_texture = ExtResource("3_knight_sprite")
+
+[node name="SpriteDisplay" parent="." index="0"]
+sprite_texture = ExtResource("3_knight_sprite")
+
+[node name="StatsComponent" parent="." index="3"]
+troop_id = "knight"

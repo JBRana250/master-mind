@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://board/board_tile/board_tile.gd" id="1_tile_script"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tile"]
+size = Vector3(0.98, 0.1, 0.98)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_state"]
+size = Vector2(0.88, 0.88)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_hover_fill"]
+size = Vector2(0.96, 0.96)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_h"]
+size = Vector3(0.98, 0.02, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_border_v"]
+size = Vector3(0.06, 0.02, 0.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_click"]
+size = Vector3(1, 0.1, 1)
+
+[node name="BoardTile" type="MeshInstance3D"]
+mesh = SubResource("BoxMesh_tile")
+script = ExtResource("1_tile_script")
+
+[node name="StateOverlay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_state")
+
+[node name="HoverFill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.061, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_hover_fill")
+
+[node name="HoverFrame" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.065, 0)
+visible = false
+
+[node name="North" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.46)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="South" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.46)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_h")
+
+[node name="West" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.46, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="East" type="MeshInstance3D" parent="HoverFrame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.46, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_border_v")
+
+[node name="ClickBody" type="StaticBody3D" parent="."]
+collision_layer = 2
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ClickBody"]
+shape = SubResource("BoxShape3D_click")
