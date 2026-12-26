@@ -86,12 +86,16 @@ func intercept_board_tile_activation(tile: Vector2i) -> bool:
 
 
 func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
+	var occupant := _board.occupancy.get_unit_at(tile)
+	if occupant == null and _board.occupancy.get_player_unit_count() >= _board.max_board_units:
+		status_reported.emit("Board is full! Move a unit to the bench first.")
+		return
+
 	var bench_unit := _bench.occupancy.remove_unit_at(slot_index)
 	if bench_unit == null:
 		clear_bench_selection()
 		return
 
-	var occupant := _board.occupancy.get_unit_at(tile)
 	if occupant != null and occupant.is_player():
 		_board.occupancy.unregister_unit(occupant)
 		_reparent_unit(occupant, _bench_units_root)

@@ -88,6 +88,10 @@ func get_player_units() -> Array[BaseUnit]:
 	return result
 
 
+func get_player_unit_count() -> int:
+	return get_player_units().size()
+
+
 func is_in_bounds(tile: Vector2i) -> bool:
 	return tile.x >= 0 and tile.x < board_size.x and tile.y >= 0 and tile.y < board_size.y
 

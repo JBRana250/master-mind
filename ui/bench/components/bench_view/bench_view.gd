@@ -12,7 +12,7 @@ var _selected_slot: int = -1
 var _hovered_slot: int = -1
 
 
-func setup(slots_root: Node3D, count_label: Label3D, occupancy: BenchOccupancy) -> void:
+func setup(slots_root: Node3D, count_label: Label3D, occupancy: BenchOccupancy, active_slot_count: int) -> void:
 	_count_label = count_label
 	_occupancy = occupancy
 	_slot_nodes.clear()
@@ -22,10 +22,15 @@ func setup(slots_root: Node3D, count_label: Label3D, occupancy: BenchOccupancy) 
 		for child in slots_root.get_children():
 			if child is BenchSlot:
 				var slot_node := child as BenchSlot
-				slot_node.slot_index = idx
-				if not slot_node.slot_activated.is_connected(_on_slot_activated):
-					slot_node.slot_activated.connect(_on_slot_activated)
-				_slot_nodes.append(slot_node)
+				var is_active := idx < active_slot_count
+				slot_node.visible = is_active
+				if slot_node.click_body != null:
+					slot_node.click_body.collision_layer = 2 if is_active else 0
+				if is_active:
+					slot_node.slot_index = idx
+					if not slot_node.slot_activated.is_connected(_on_slot_activated):
+						slot_node.slot_activated.connect(_on_slot_activated)
+					_slot_nodes.append(slot_node)
 				idx += 1
 
 	if _occupancy != null:
