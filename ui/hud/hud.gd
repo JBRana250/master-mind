@@ -57,9 +57,9 @@ func set_reposition_active(active: bool) -> void:
 		reposition_button.text = "Reposition: On" if active else "Reposition: Off"
 
 
-func set_deployment_visible(is_visible: bool) -> void:
+func set_deployment_visible(_is_visible: bool) -> void:
 	if deployment_button != null:
-		deployment_button.text = "Deployment: On" if is_visible else "Deployment: Off"
+		deployment_button.text = "Deployment: On" if _is_visible else "Deployment: Off"
 
 
 func _resolve_fallback_nodes() -> void:

@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://ui/bench/bench.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://ui/bench_slot/bench_slot.tscn" id="2_bench_slot"]
+[ext_resource type="PackedScene" path="res://ui/bench/components/bench_occupancy/bench_occupancy.tscn" id="3_occupancy"]
+[ext_resource type="PackedScene" path="res://ui/bench/components/bench_view/bench_view.tscn" id="4_view"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tray"]
 albedo_color = Color(0.16, 0.14, 0.13, 1)
@@ -19,10 +21,12 @@ roughness = 0.5
 [sub_resource type="BoxMesh" id="BoxMesh_trim"]
 size = Vector3(8.56, 0.04, 0.1)
 
-[node name="Bench" type="Node3D" node_paths=PackedStringArray("slots_root", "count_label")]
+[node name="Bench" type="Node3D" node_paths=PackedStringArray("slots_root", "count_label", "occupancy", "view")]
 script = ExtResource("1_script")
 slots_root = NodePath("Slots")
 count_label = NodePath("TrayLabel")
+occupancy = NodePath("Components/BenchOccupancy")
+view = NodePath("Components/BenchView")
 
 [node name="TrayFrame" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
@@ -78,3 +82,9 @@ slot_index = 6
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0)
 slot_index = 7
 is_dark_slot = true
+
+[node name="Components" type="Node" parent="."]
+
+[node name="BenchOccupancy" parent="Components" instance=ExtResource("3_occupancy")]
+
+[node name="BenchView" parent="Components" instance=ExtResource("4_view")]

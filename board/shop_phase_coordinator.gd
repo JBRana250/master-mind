@@ -64,7 +64,7 @@ func resolve_all_merges() -> int:
 			if _is_unit_on_board(copy):
 				board.occupancy.unregister_unit(copy)
 			else:
-				bench.remove_unit(copy)
+				bench.occupancy.remove_unit(copy)
 			copy.queue_free()
 
 		survivor.star = new_star
@@ -73,9 +73,9 @@ func resolve_all_merges() -> int:
 			if tile is Vector2i:
 				survivor.global_position = board.occupancy.tile_to_world(tile)
 		else:
-			var slot := bench.find_unit_slot(survivor)
+			var slot := bench.occupancy.find_unit_slot(survivor)
 			if slot != -1:
-				bench.refresh_slot(slot)
+				bench.view.refresh_slot(slot)
 
 		merged_total += 1
 		var stats_text := ""
@@ -91,7 +91,7 @@ func resolve_all_merges() -> int:
 		_emit_units_merged(troop_id, new_star, survivor)
 
 	if merged_total > 0:
-		bench.refresh_all_slots()
+		bench.view.refresh_all_slots()
 		_sync_hud()
 	return merged_total
 
@@ -101,7 +101,7 @@ func _on_buy_slot_requested(slot_index: int, troop_def: Dictionary) -> void:
 	if troop_id.is_empty():
 		return
 
-	var has_space := bench.has_free_slot()
+	var has_space := bench.occupancy.has_free_slot()
 	var can_merge_on_buy := MergeResolver.would_trigger_merge(
 		_collect_player_units(),
 		troop_id,
@@ -117,14 +117,14 @@ func _on_buy_slot_requested(slot_index: int, troop_def: Dictionary) -> void:
 
 	var unit := UnitFactory.create_unit(troop_id, UnitGridPosition.Team.PLAYER, 1)
 	if unit == null:
-		shop.add_gold(int(troop_def.get("cost", 1)))
+		shop.economy.add_gold(int(troop_def.get("cost", 1)))
 		return
 
 	bench_units_root.add_child(unit)
 	unit.visible = true
 
 	if has_space:
-		var slot := bench.place_unit(unit)
+		var slot := bench.occupancy.place_unit(unit)
 		_set_feedback("Bought %s → B%d." % [troop_id.capitalize(), slot + 1])
 		resolve_all_merges()
 	else:
@@ -155,21 +155,21 @@ func _merge_overflow_unit(overflow_unit: BaseUnit) -> void:
 			if _is_unit_on_board(copy):
 				board.occupancy.unregister_unit(copy)
 			else:
-				bench.remove_unit(copy)
+				bench.occupancy.remove_unit(copy)
 		copy.queue_free()
 
 	survivor.star = new_star
 	if not survivor_on_board:
-		var slot := bench.find_unit_slot(survivor)
+		var slot := bench.occupancy.find_unit_slot(survivor)
 		if slot != -1:
-			bench.refresh_slot(slot)
+			bench.view.refresh_slot(slot)
 	_emit_units_merged(troop_id, new_star, survivor)
 	_set_feedback("Merged %s → %s!" % [troop_id.capitalize(), "★".repeat(new_star)])
 	resolve_all_merges()
 
 
 func _on_bench_slot_activated(slot_index: int) -> void:
-	var clicked_unit := bench.get_unit_at(slot_index)
+	var clicked_unit := bench.occupancy.get_unit_at(slot_index)
 	var selected_board_unit := board.selection_controller.get_selected_unit()
 
 	# Case 1: A player unit on the board is selected → move it to bench (or swap).
@@ -199,7 +199,7 @@ func _intercept_board_tile_activation(tile: Vector2i) -> bool:
 
 	# Bench unit selected → deploy to empty deployment tile or swap with player unit there.
 	if _selected_bench_slot != -1:
-		var bench_unit := bench.get_unit_at(_selected_bench_slot)
+		var bench_unit := bench.occupancy.get_unit_at(_selected_bench_slot)
 		if bench_unit == null:
 			_clear_bench_selection()
 			return false
@@ -225,7 +225,7 @@ func _intercept_board_tile_activation(tile: Vector2i) -> bool:
 
 
 func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
-	var bench_unit := bench.remove_unit_at(slot_index)
+	var bench_unit := bench.occupancy.remove_unit_at(slot_index)
 	if bench_unit == null:
 		_clear_bench_selection()
 		return
@@ -234,7 +234,7 @@ func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
 	if occupant != null and occupant.is_player():
 		board.occupancy.unregister_unit(occupant)
 		_reparent_unit(occupant, bench_units_root)
-		bench.place_unit(occupant, slot_index)
+		bench.occupancy.place_unit(occupant, slot_index)
 		_reparent_unit(bench_unit, board.units_root)
 		board.occupancy.register_unit(bench_unit, tile, true)
 		_set_feedback("Swapped %s ↔ %s at (%d,%d)." % [
@@ -249,7 +249,7 @@ func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
 		_set_feedback("Deployed %s to (%d,%d)." % [bench_unit.troop_id.capitalize(), tile.x, tile.y])
 	else:
 		# Enemy occupied tile (shouldn't happen on deployment row, recover safely).
-		bench.place_unit(bench_unit, slot_index)
+		bench.occupancy.place_unit(bench_unit, slot_index)
 		_set_feedback("Tile (%d,%d) is occupied by an enemy." % [tile.x, tile.y])
 
 	_clear_bench_selection()
@@ -262,10 +262,10 @@ func _move_or_swap_board_to_bench(board_unit: BaseUnit, slot_index: int) -> void
 		return
 	board.deselect_current()
 
-	var bench_unit := bench.remove_unit_at(slot_index)
+	var bench_unit := bench.occupancy.remove_unit_at(slot_index)
 	board.occupancy.unregister_unit(board_unit)
 	_reparent_unit(board_unit, bench_units_root)
-	bench.place_unit(board_unit, slot_index)
+	bench.occupancy.place_unit(board_unit, slot_index)
 
 	if bench_unit != null:
 		_reparent_unit(bench_unit, board.units_root)
@@ -282,14 +282,14 @@ func _move_or_swap_board_to_bench(board_unit: BaseUnit, slot_index: int) -> void
 
 
 func _move_or_swap_bench_slots(from_slot: int, to_slot: int) -> void:
-	var from_unit := bench.remove_unit_at(from_slot)
+	var from_unit := bench.occupancy.remove_unit_at(from_slot)
 	if from_unit == null:
 		_clear_bench_selection()
 		return
-	var to_unit := bench.remove_unit_at(to_slot)
-	bench.place_unit(from_unit, to_slot)
+	var to_unit := bench.occupancy.remove_unit_at(to_slot)
+	bench.occupancy.place_unit(from_unit, to_slot)
 	if to_unit != null:
-		bench.place_unit(to_unit, from_slot)
+		bench.occupancy.place_unit(to_unit, from_slot)
 		_set_feedback("Swapped bench B%d ↔ B%d." % [from_slot + 1, to_slot + 1])
 	else:
 		_set_feedback("Moved %s to B%d." % [from_unit.troop_id.capitalize(), to_slot + 1])
@@ -325,9 +325,9 @@ func _swap_board_units(a: BaseUnit, b: BaseUnit) -> void:
 func _select_bench_slot(slot_index: int) -> void:
 	board.deselect_current()
 	_selected_bench_slot = slot_index
-	bench.set_selected_slot(slot_index)
+	bench.view.set_selected_slot(slot_index)
 	board.highlighter.set_deployment_visible(true)
-	var unit := bench.get_unit_at(slot_index)
+	var unit := bench.occupancy.get_unit_at(slot_index)
 	if unit != null:
 		_set_feedback("Selected %s %s (B%d) — click deployment tile to place/swap." % [
 			unit.troop_id.capitalize(),
@@ -338,8 +338,8 @@ func _select_bench_slot(slot_index: int) -> void:
 
 func _clear_bench_selection() -> void:
 	_selected_bench_slot = -1
-	if bench != null:
-		bench.set_selected_slot(-1)
+	if bench != null and bench.view != null:
+		bench.view.set_selected_slot(-1)
 
 
 func _reparent_unit(unit: BaseUnit, target_parent: Node3D) -> void:
@@ -355,7 +355,7 @@ func _collect_player_units() -> Array[BaseUnit]:
 	var all_units: Array[BaseUnit] = []
 	for unit in board.occupancy.get_player_units():
 		all_units.append(unit)
-	for unit in bench.get_units():
+	for unit in bench.occupancy.get_units():
 		if not (unit in all_units):
 			all_units.append(unit)
 	return all_units
@@ -377,13 +377,13 @@ func _get_merge_count() -> int:
 func _sync_hud() -> void:
 	if hud == null:
 		return
-	hud.set_gold(shop.gold)
+	hud.set_gold(shop.economy.get_gold())
 	hud.set_counts(
 		board.occupancy.get_player_units().size(),
-		bench.get_occupied_count(),
-		bench.get_slot_count()
+		bench.occupancy.get_occupied_count(),
+		bench.occupancy.get_slot_count()
 	)
-	hud.set_shop_level_text(shop.shop_level)
+	hud.set_shop_level_text(shop.offer_state.get_shop_level())
 	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
 	hud.set_reposition_active(_reposition_mode)
 
@@ -405,9 +405,9 @@ func _connect_signals() -> void:
 	board.occupancy.unit_removed.connect(_on_board_unit_removed)
 	board.highlighter.deployment_visibility_changed.connect(_on_deployment_visibility_changed)
 	if board.board_input != null:
-		board.board_input.bench_slot_hovered.connect(bench.set_hovered_slot)
+		board.board_input.bench_slot_hovered.connect(bench.view.set_hovered_slot)
 		board.board_input.bench_slot_activated.connect(_on_bench_slot_activated)
-		board.board_input.shop_slot_hovered.connect(shop.set_hovered_slot)
+		board.board_input.shop_slot_hovered.connect(shop.controls_view.set_hovered_slot)
 		board.board_input.shop_slot_activated.connect(shop.activate_slot)
 		board.board_input.shop_action_activated.connect(shop.trigger_action)
 		board.board_input.extension_unhovered.connect(_on_extension_unhovered)
@@ -423,10 +423,10 @@ func _on_shop_status_changed(message: String) -> void:
 
 
 func _on_extension_unhovered() -> void:
-	if bench != null:
-		bench.clear_hover()
-	if shop != null:
-		shop.clear_hover()
+	if bench != null and bench.view != null:
+		bench.view.clear_hover()
+	if shop != null and shop.controls_view != null:
+		shop.controls_view.clear_hover()
 
 
 func _on_gold_changed(previous: int, current: int) -> void:
@@ -468,9 +468,9 @@ func _on_cycle_shop_level() -> void:
 		var levels: Array = cfg.get("levels", [])
 		if not levels.is_empty():
 			max_level = levels.size()
-	var next_level := (shop.shop_level % max_level) + 1
-	shop.set_shop_level(next_level)
-	shop.reroll(true)
+	var next_level := (shop.offer_state.get_shop_level() % max_level) + 1
+	shop.offer_state.set_shop_level(next_level)
+	shop.offer_state.reroll(true)
 	_set_feedback("Shop level set to Lv. %d (free test roll)." % next_level)
 	_sync_hud()
 
