@@ -16,27 +16,35 @@ app.use('/data', express.static(path.join(__dirname, 'data')));
 app.use('/preview', express.static(path.join(__dirname, 'web_preview')));
 
 // Direct download route for the clean Godot 4.8 project zip archive.
+app.get('/download/master-mind-p3.zip', (_req, res) => {
+  const zipPath = path.join(__dirname, 'master-mind-p3.zip');
+  if (!fs.existsSync(zipPath)) {
+    return res.status(404).send('master-mind-p3.zip not found.');
+  }
+  return res.download(zipPath, 'master-mind-p3.zip');
+});
+
 app.get('/download/master-mind-p2.zip', (_req, res) => {
   const zipPath = path.join(__dirname, 'master-mind-p2.zip');
   if (!fs.existsSync(zipPath)) {
-    return res.status(404).send('master-mind-p2.zip not found.');
+    return res.redirect('/download/master-mind-p3.zip');
   }
   return res.download(zipPath, 'master-mind-p2.zip');
 });
 
 app.get('/download/master-mind-p1.zip', (_req, res) => {
-  res.redirect('/download/master-mind-p2.zip');
+  res.redirect('/download/master-mind-p3.zip');
 });
 
 app.get('/api/archive-info', (_req, res) => {
-  const zipPath = path.join(__dirname, 'master-mind-p2.zip');
+  const zipPath = path.join(__dirname, 'master-mind-p3.zip');
   if (!fs.existsSync(zipPath)) {
     return res.json({ available: false });
   }
   const stat = fs.statSync(zipPath);
   return res.json({
     available: true,
-    filename: 'master-mind-p2.zip',
+    filename: 'master-mind-p3.zip',
     bytes: stat.size,
   });
 });

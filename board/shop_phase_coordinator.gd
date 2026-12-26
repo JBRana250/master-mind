@@ -1,7 +1,7 @@
 class_name ShopPhaseCoordinator
 extends Node
-## Coordinates Shop (P2.1), Bench ↔ Board deployment/swapping (P2.2),
-## 3x Merge resolution (P2.3), HUD readouts, and EventBus emissions.
+## Thin coordinator wiring Shop, Bench, HUD, EventBus, and Components/*
+## (ShopMergeService, BenchBoardTransfer).
 
 @export_group("Scene References")
 @export var board: Board
@@ -9,9 +9,10 @@ extends Node
 @export var bench: Bench
 @export var hud: Hud
 @export var bench_units_root: Node3D
+@export var merge_service: ShopMergeService
+@export var transfer_service: BenchBoardTransfer
 
-var _selected_bench_slot: int = -1
-var _reposition_mode: bool = false
+var _phase_locked: bool = false
 var _suppress_board_event_bus: bool = false
 
 
@@ -19,359 +20,47 @@ func _ready() -> void:
 	_resolve_fallback_nodes()
 	if not _validate_wiring():
 		return
+	merge_service.setup(board, shop, bench, bench_units_root)
+	transfer_service.setup(board, bench, bench_units_root)
 	_connect_signals()
 	shop.set_external_purchase_handler_enabled(true)
-	board.selection_controller.set_tile_interceptor(_intercept_board_tile_activation)
+	board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
 	_sync_hud()
-	_emit_phase_shop()
+	_emit_event_bus("phase_changed", [EventBus.Phase.SHOP, EventBus.Phase.SHOP])
+
+
+func set_phase_locked(locked: bool) -> void:
+	_phase_locked = locked
+	if locked:
+		transfer_service.clear_selection_and_reposition()
+	elif board != null and board.selection_controller != null:
+		board.selection_controller.set_tile_interceptor(transfer_service.intercept_board_tile_activation)
 
 
 func set_reposition_mode(active: bool) -> void:
-	_reposition_mode = active
-	if hud != null:
-		hud.set_reposition_active(active)
-	if active:
-		board.highlighter.set_deployment_visible(true)
-		_set_feedback("Reposition mode ON — click player unit then deployment tile.")
-	else:
-		_set_feedback("Reposition mode OFF — normal move/attack preview.")
+	if _phase_locked:
+		return
+	transfer_service.set_reposition_mode(active)
 
 
 func resolve_all_merges() -> int:
-	var merge_count := _get_merge_count()
-	var merged_total := 0
-
-	while true:
-		var all_units := _collect_player_units()
-		var group := MergeResolver.find_merge_group(
-			all_units,
-			merge_count,
-			_is_unit_on_board
-		)
-		if group.is_empty():
-			break
-
-		var survivor := group["survivor"] as BaseUnit
-		var consumed: Array = group["consumed"]
-		var new_star := int(group["new_star"])
-		var troop_id := str(group["troop_id"])
-		var survivor_on_board := _is_unit_on_board(survivor)
-
-		for raw in consumed:
-			var copy := raw as BaseUnit
-			if copy == null or not is_instance_valid(copy):
-				continue
-			if _is_unit_on_board(copy):
-				board.occupancy.unregister_unit(copy)
-			else:
-				bench.occupancy.remove_unit(copy)
-			copy.queue_free()
-
-		survivor.star = new_star
-		if survivor_on_board:
-			var tile = board.occupancy.get_unit_tile(survivor)
-			if tile is Vector2i:
-				survivor.global_position = board.occupancy.tile_to_world(tile)
-		else:
-			var slot := bench.occupancy.find_unit_slot(survivor)
-			if slot != -1:
-				bench.view.refresh_slot(slot)
-
-		merged_total += 1
-		var stats_text := ""
-		if survivor.stats_component != null:
-			stats_text = " (HP %d / ATK %d)" % [survivor.stats_component.max_hp, survivor.stats_component.attack]
-		var loc_text := "on board" if survivor_on_board else "on bench"
-		_set_feedback("Merged %s → %s %s%s" % [
-			troop_id.capitalize(),
-			"★".repeat(new_star),
-			loc_text,
-			stats_text,
-		])
-		_emit_units_merged(troop_id, new_star, survivor)
-
-	if merged_total > 0:
-		bench.view.refresh_all_slots()
-		_sync_hud()
-	return merged_total
+	if merge_service == null:
+		return 0
+	return merge_service.resolve_all_merges()
 
 
 func _on_buy_slot_requested(slot_index: int, troop_def: Dictionary) -> void:
-	var troop_id := str(troop_def.get("id", ""))
-	if troop_id.is_empty():
+	if _phase_locked:
+		_set_feedback("Shop is locked during combat.")
 		return
-
-	var has_space := bench.occupancy.has_free_slot()
-	var can_merge_on_buy := MergeResolver.would_trigger_merge(
-		_collect_player_units(),
-		troop_id,
-		1,
-		_get_merge_count()
-	)
-	if not has_space and not can_merge_on_buy:
-		_set_feedback("Bench is full! Deploy or merge troops first.")
-		return
-
-	if not shop.commit_purchase(slot_index):
-		return
-
-	var unit := UnitFactory.create_unit(troop_id, UnitGridPosition.Team.PLAYER, 1)
-	if unit == null:
-		shop.economy.add_gold(int(troop_def.get("cost", 1)))
-		return
-
-	bench_units_root.add_child(unit)
-	unit.visible = true
-
-	if has_space:
-		var slot := bench.occupancy.place_unit(unit)
-		_set_feedback("Bought %s → B%d." % [troop_id.capitalize(), slot + 1])
-		resolve_all_merges()
-	else:
-		# Bench was full, but buying this copy guarantees a 3x merge.
-		_merge_overflow_unit(unit)
-
-	_sync_hud()
-
-
-func _merge_overflow_unit(overflow_unit: BaseUnit) -> void:
-	var candidates := _collect_player_units()
-	candidates.append(overflow_unit)
-	var group := MergeResolver.find_merge_group(candidates, _get_merge_count(), _is_unit_on_board)
-	if group.is_empty():
-		overflow_unit.queue_free()
-		return
-	var survivor := group["survivor"] as BaseUnit
-	var consumed: Array = group["consumed"]
-	var new_star := int(group["new_star"])
-	var troop_id := str(group["troop_id"])
-	var survivor_on_board := _is_unit_on_board(survivor)
-
-	for raw in consumed:
-		var copy := raw as BaseUnit
-		if copy == null or not is_instance_valid(copy):
-			continue
-		if copy != overflow_unit:
-			if _is_unit_on_board(copy):
-				board.occupancy.unregister_unit(copy)
-			else:
-				bench.occupancy.remove_unit(copy)
-		copy.queue_free()
-
-	survivor.star = new_star
-	if not survivor_on_board:
-		var slot := bench.occupancy.find_unit_slot(survivor)
-		if slot != -1:
-			bench.view.refresh_slot(slot)
-	_emit_units_merged(troop_id, new_star, survivor)
-	_set_feedback("Merged %s → %s!" % [troop_id.capitalize(), "★".repeat(new_star)])
-	resolve_all_merges()
+	merge_service.purchase_offer(slot_index, troop_def)
 
 
 func _on_bench_slot_activated(slot_index: int) -> void:
-	var clicked_unit := bench.occupancy.get_unit_at(slot_index)
-	var selected_board_unit := board.selection_controller.get_selected_unit()
-
-	# Case 1: A player unit on the board is selected → move it to bench (or swap).
-	if selected_board_unit != null and selected_board_unit.is_player():
-		_move_or_swap_board_to_bench(selected_board_unit, slot_index)
+	if _phase_locked:
+		_set_feedback("Bench is locked during combat.")
 		return
-
-	# Case 2: Another bench slot is already selected → move or swap within bench.
-	if _selected_bench_slot != -1:
-		if _selected_bench_slot == slot_index:
-			_clear_bench_selection()
-			return
-		_move_or_swap_bench_slots(_selected_bench_slot, slot_index)
-		return
-
-	# Case 3: Select occupied bench slot.
-	if clicked_unit != null:
-		_select_bench_slot(slot_index)
-	else:
-		_set_feedback("Bench slot B%d is empty." % (slot_index + 1))
-
-
-func _intercept_board_tile_activation(tile: Vector2i) -> bool:
-	var tile_node := board.occupancy.get_tile_node(tile)
-	if tile_node == null:
-		return false
-
-	# Bench unit selected → deploy to empty deployment tile or swap with player unit there.
-	if _selected_bench_slot != -1:
-		var bench_unit := bench.occupancy.get_unit_at(_selected_bench_slot)
-		if bench_unit == null:
-			_clear_bench_selection()
-			return false
-		if not tile_node.is_deployment_tile:
-			_set_feedback("Deploy only on player deployment tiles (rows 0–3).")
-			return true
-		_deploy_or_swap_bench_to_board(_selected_bench_slot, tile)
-		return true
-
-	# Reposition mode: freely move/swap player units across deployment tiles.
-	if _reposition_mode:
-		var selected := board.selection_controller.get_selected_unit()
-		if selected != null and selected.is_player() and tile_node.is_deployment_tile:
-			var occupant := board.occupancy.get_unit_at(tile)
-			if occupant == null:
-				_move_board_unit_to_tile(selected, tile)
-				return true
-			if occupant != selected and occupant.is_player():
-				_swap_board_units(selected, occupant)
-				return true
-
-	return false
-
-
-func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
-	var bench_unit := bench.occupancy.remove_unit_at(slot_index)
-	if bench_unit == null:
-		_clear_bench_selection()
-		return
-
-	var occupant := board.occupancy.get_unit_at(tile)
-	if occupant != null and occupant.is_player():
-		board.occupancy.unregister_unit(occupant)
-		_reparent_unit(occupant, bench_units_root)
-		bench.occupancy.place_unit(occupant, slot_index)
-		_reparent_unit(bench_unit, board.units_root)
-		board.occupancy.register_unit(bench_unit, tile, true)
-		_set_feedback("Swapped %s ↔ %s at (%d,%d)." % [
-			bench_unit.troop_id.capitalize(),
-			occupant.troop_id.capitalize(),
-			tile.x,
-			tile.y,
-		])
-	elif occupant == null:
-		_reparent_unit(bench_unit, board.units_root)
-		board.occupancy.register_unit(bench_unit, tile, true)
-		_set_feedback("Deployed %s to (%d,%d)." % [bench_unit.troop_id.capitalize(), tile.x, tile.y])
-	else:
-		# Enemy occupied tile (shouldn't happen on deployment row, recover safely).
-		bench.occupancy.place_unit(bench_unit, slot_index)
-		_set_feedback("Tile (%d,%d) is occupied by an enemy." % [tile.x, tile.y])
-
-	_clear_bench_selection()
-	_sync_hud()
-
-
-func _move_or_swap_board_to_bench(board_unit: BaseUnit, slot_index: int) -> void:
-	var tile = board.occupancy.get_unit_tile(board_unit)
-	if not (tile is Vector2i):
-		return
-	board.deselect_current()
-
-	var bench_unit := bench.occupancy.remove_unit_at(slot_index)
-	board.occupancy.unregister_unit(board_unit)
-	_reparent_unit(board_unit, bench_units_root)
-	bench.occupancy.place_unit(board_unit, slot_index)
-
-	if bench_unit != null:
-		_reparent_unit(bench_unit, board.units_root)
-		board.occupancy.register_unit(bench_unit, tile, true)
-		_set_feedback("Swapped %s (board) ↔ %s (B%d)." % [
-			board_unit.troop_id.capitalize(),
-			bench_unit.troop_id.capitalize(),
-			slot_index + 1,
-		])
-	else:
-		_set_feedback("Moved %s to bench B%d." % [board_unit.troop_id.capitalize(), slot_index + 1])
-
-	_sync_hud()
-
-
-func _move_or_swap_bench_slots(from_slot: int, to_slot: int) -> void:
-	var from_unit := bench.occupancy.remove_unit_at(from_slot)
-	if from_unit == null:
-		_clear_bench_selection()
-		return
-	var to_unit := bench.occupancy.remove_unit_at(to_slot)
-	bench.occupancy.place_unit(from_unit, to_slot)
-	if to_unit != null:
-		bench.occupancy.place_unit(to_unit, from_slot)
-		_set_feedback("Swapped bench B%d ↔ B%d." % [from_slot + 1, to_slot + 1])
-	else:
-		_set_feedback("Moved %s to B%d." % [from_unit.troop_id.capitalize(), to_slot + 1])
-	_clear_bench_selection()
-	_sync_hud()
-
-
-func _move_board_unit_to_tile(unit: BaseUnit, tile: Vector2i) -> void:
-	board.deselect_current()
-	board.occupancy.register_unit(unit, tile, true)
-	_set_feedback("Moved %s to (%d,%d)." % [unit.troop_id.capitalize(), tile.x, tile.y])
-	_sync_hud()
-
-
-func _swap_board_units(a: BaseUnit, b: BaseUnit) -> void:
-	var tile_a = board.occupancy.get_unit_tile(a)
-	var tile_b = board.occupancy.get_unit_tile(b)
-	if not (tile_a is Vector2i and tile_b is Vector2i):
-		return
-	board.deselect_current()
-	_suppress_board_event_bus = true
-	board.occupancy.unregister_unit(a)
-	board.occupancy.unregister_unit(b)
-	board.occupancy.register_unit(a, tile_b, true)
-	board.occupancy.register_unit(b, tile_a, true)
-	_suppress_board_event_bus = false
-	_emit_unit_placed(a, tile_b)
-	_emit_unit_placed(b, tile_a)
-	_set_feedback("Swapped %s ↔ %s." % [a.troop_id.capitalize(), b.troop_id.capitalize()])
-	_sync_hud()
-
-
-func _select_bench_slot(slot_index: int) -> void:
-	board.deselect_current()
-	_selected_bench_slot = slot_index
-	bench.view.set_selected_slot(slot_index)
-	board.highlighter.set_deployment_visible(true)
-	var unit := bench.occupancy.get_unit_at(slot_index)
-	if unit != null:
-		_set_feedback("Selected %s %s (B%d) — click deployment tile to place/swap." % [
-			unit.troop_id.capitalize(),
-			"★".repeat(unit.star),
-			slot_index + 1,
-		])
-
-
-func _clear_bench_selection() -> void:
-	_selected_bench_slot = -1
-	if bench != null and bench.view != null:
-		bench.view.set_selected_slot(-1)
-
-
-func _reparent_unit(unit: BaseUnit, target_parent: Node3D) -> void:
-	if unit == null or target_parent == null:
-		return
-	if unit.get_parent() != target_parent:
-		if unit.get_parent() != null:
-			unit.get_parent().remove_child(unit)
-		target_parent.add_child(unit)
-
-
-func _collect_player_units() -> Array[BaseUnit]:
-	var all_units: Array[BaseUnit] = []
-	for unit in board.occupancy.get_player_units():
-		all_units.append(unit)
-	for unit in bench.occupancy.get_units():
-		if not (unit in all_units):
-			all_units.append(unit)
-	return all_units
-
-
-func _is_unit_on_board(unit: BaseUnit) -> bool:
-	return board.occupancy.get_unit_tile(unit) is Vector2i
-
-
-func _get_merge_count() -> int:
-	var game_data := get_node_or_null(^"/root/GameData")
-	if game_data != null and bool(game_data.get("is_loaded")):
-		var count := int(game_data.call("get_merge_count"))
-		if count >= 2:
-			return count
-	return 3
+	transfer_service.handle_bench_slot_activated(slot_index)
 
 
 func _sync_hud() -> void:
@@ -385,7 +74,7 @@ func _sync_hud() -> void:
 	)
 	hud.set_shop_level_text(shop.offer_state.get_shop_level())
 	hud.set_deployment_visible(board.highlighter.is_deployment_visible())
-	hud.set_reposition_active(_reposition_mode)
+	hud.set_reposition_active(transfer_service.is_reposition_mode())
 
 
 func _set_feedback(message: String) -> void:
@@ -404,6 +93,14 @@ func _connect_signals() -> void:
 	board.occupancy.unit_placed.connect(_on_board_unit_placed)
 	board.occupancy.unit_removed.connect(_on_board_unit_removed)
 	board.highlighter.deployment_visibility_changed.connect(_on_deployment_visibility_changed)
+	merge_service.units_merged.connect(_on_units_merged)
+	merge_service.status_reported.connect(_set_feedback)
+	merge_service.roster_changed.connect(_sync_hud)
+	transfer_service.status_reported.connect(_set_feedback)
+	transfer_service.roster_changed.connect(_sync_hud)
+	transfer_service.reposition_mode_changed.connect(_on_reposition_mode_changed)
+	transfer_service.event_suppression_changed.connect(_on_event_suppression_changed)
+	transfer_service.board_swap_completed.connect(_on_board_swap_completed)
 	if board.board_input != null:
 		board.board_input.bench_slot_hovered.connect(bench.view.set_hovered_slot)
 		board.board_input.bench_slot_activated.connect(_on_bench_slot_activated)
@@ -413,13 +110,27 @@ func _connect_signals() -> void:
 		board.board_input.extension_unhovered.connect(_on_extension_unhovered)
 	if hud != null:
 		hud.toggle_reposition_pressed.connect(set_reposition_mode)
-		hud.toggle_deployment_pressed.connect(_on_hud_toggle_deployment)
+		hud.toggle_deployment_pressed.connect(board.highlighter.toggle_deployment_visible)
 		hud.cycle_shop_level_pressed.connect(_on_cycle_shop_level)
 
 
 func _on_shop_status_changed(message: String) -> void:
 	if hud != null:
 		hud.set_status(message)
+
+
+func _on_reposition_mode_changed(active: bool) -> void:
+	if hud != null:
+		hud.set_reposition_active(active)
+
+
+func _on_event_suppression_changed(suppressed: bool) -> void:
+	_suppress_board_event_bus = suppressed
+
+
+func _on_board_swap_completed(a: BaseUnit, tile_a: Vector2i, b: BaseUnit, tile_b: Vector2i) -> void:
+	_emit_event_bus("unit_placed", [a, tile_a])
+	_emit_event_bus("unit_placed", [b, tile_b])
 
 
 func _on_extension_unhovered() -> void:
@@ -432,23 +143,21 @@ func _on_extension_unhovered() -> void:
 func _on_gold_changed(previous: int, current: int) -> void:
 	if hud != null:
 		hud.set_gold(current)
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("gold_changed", previous, current)
+	_emit_event_bus("gold_changed", [previous, current])
 
 
 func _on_board_unit_placed(unit: BaseUnit, tile: Vector2i) -> void:
-	if _suppress_board_event_bus:
-		return
-	_emit_unit_placed(unit, tile)
+	if not _suppress_board_event_bus:
+		_emit_event_bus("unit_placed", [unit, tile])
 
 
 func _on_board_unit_removed(unit: BaseUnit, tile: Vector2i) -> void:
-	if _suppress_board_event_bus:
-		return
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("unit_removed", unit, tile)
+	if not _suppress_board_event_bus:
+		_emit_event_bus("unit_removed", [unit, tile])
+
+
+func _on_units_merged(troop_id: String, new_star: int, survivor: BaseUnit) -> void:
+	_emit_event_bus("units_merged", [troop_id, new_star, survivor])
 
 
 func _on_deployment_visibility_changed(is_visible: bool) -> void:
@@ -456,11 +165,9 @@ func _on_deployment_visibility_changed(is_visible: bool) -> void:
 		hud.set_deployment_visible(is_visible)
 
 
-func _on_hud_toggle_deployment() -> void:
-	board.highlighter.toggle_deployment_visible()
-
-
 func _on_cycle_shop_level() -> void:
+	if _phase_locked:
+		return
 	var max_level := 5
 	var game_data := get_node_or_null(^"/root/GameData")
 	if game_data != null and bool(game_data.get("is_loaded")):
@@ -475,22 +182,13 @@ func _on_cycle_shop_level() -> void:
 	_sync_hud()
 
 
-func _emit_phase_shop() -> void:
+func _emit_event_bus(signal_name: StringName, args: Array) -> void:
 	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("phase_changed", EventBus.Phase.SHOP, EventBus.Phase.SHOP)
-
-
-func _emit_unit_placed(unit: BaseUnit, tile: Vector2i) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("unit_placed", unit, tile)
-
-
-func _emit_units_merged(troop_id: String, new_star: int, survivor: BaseUnit) -> void:
-	var bus := get_node_or_null(^"/root/EventBus")
-	if bus != null:
-		bus.emit_signal("units_merged", troop_id, new_star, survivor)
+	if bus == null:
+		return
+	match args.size():
+		2: bus.emit_signal(signal_name, args[0], args[1])
+		3: bus.emit_signal(signal_name, args[0], args[1], args[2])
 
 
 func _resolve_fallback_nodes() -> void:
@@ -506,18 +204,20 @@ func _resolve_fallback_nodes() -> void:
 		hud = board.get_node_or_null(^"UILayer/Hud") as Hud
 	if bench_units_root == null and board != null:
 		bench_units_root = board.get_node_or_null(^"BenchUnits") as Node3D
+	if merge_service == null:
+		merge_service = get_node_or_null(^"Components/ShopMergeService") as ShopMergeService
+	if transfer_service == null:
+		transfer_service = get_node_or_null(^"Components/BenchBoardTransfer") as BenchBoardTransfer
 
 
 func _validate_wiring() -> bool:
 	var missing: Array[String] = []
-	if board == null:
-		missing.append("Board")
-	if shop == null:
-		missing.append("Shop")
-	if bench == null:
-		missing.append("Bench")
-	if bench_units_root == null:
-		missing.append("BenchUnits")
+	if board == null: missing.append("Board")
+	if shop == null: missing.append("Shop")
+	if bench == null: missing.append("Bench")
+	if bench_units_root == null: missing.append("BenchUnits")
+	if merge_service == null: missing.append("Components/ShopMergeService")
+	if transfer_service == null: missing.append("Components/BenchBoardTransfer")
 	if missing.is_empty():
 		return true
 	push_error("ShopPhaseCoordinator missing required nodes: %s" % ", ".join(missing))
