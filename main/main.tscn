@@ -15,7 +15,7 @@
 [ext_resource type="Script" uid="uid://ckqt6vinlwba3" path="res://board/combat_phase_coordinator.gd" id="13_round_flow"]
 [ext_resource type="PackedScene" path="res://board/components/round_state_machine/round_state_machine.tscn" id="14_rsm"]
 
-[node name="Main" type="Node3D" unique_id=432214667 node_paths=PackedStringArray("board", "shop", "bench", "bench_units_root", "hud", "synergy_tracker", "stage_manager", "combat_controller", "shop_flow", "round_flow")]
+[node name="Main" type="Node3D" unique_id=1822409849 node_paths=PackedStringArray("board", "shop", "bench", "bench_units_root", "hud", "synergy_tracker", "stage_manager", "combat_controller", "shop_flow", "round_flow")]
 script = ExtResource("1_main")
 board = NodePath("Board")
 shop = NodePath("Shop")
@@ -28,45 +28,45 @@ combat_controller = NodePath("Systems/CombatController")
 shop_flow = NodePath("Systems/ShopFlow")
 round_flow = NodePath("Systems/RoundFlow")
 
-[node name="Board" parent="." unique_id=158664085 instance=ExtResource("2_board")]
+[node name="Board" parent="." unique_id=1145971061 instance=ExtResource("2_board")]
 
-[node name="Shop" parent="." unique_id=1374311466 instance=ExtResource("3_shop")]
+[node name="Shop" parent="." unique_id=1631350894 instance=ExtResource("3_shop")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.38, 0, 0)
 
-[node name="Bench" parent="." unique_id=1931675305 instance=ExtResource("4_bench")]
+[node name="Bench" parent="." unique_id=1589263016 instance=ExtResource("4_bench")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.06)
 
-[node name="BenchUnits" type="Node3D" parent="." unique_id=1097302190]
+[node name="BenchUnits" type="Node3D" parent="." unique_id=1311671699]
 
-[node name="UI" type="CanvasLayer" parent="." unique_id=1826719507]
+[node name="UI" type="CanvasLayer" parent="." unique_id=374765724]
 
-[node name="Hud" parent="UI" unique_id=614718840 instance=ExtResource("5_hud")]
+[node name="Hud" parent="UI" unique_id=643034331 instance=ExtResource("5_hud")]
 
-[node name="Systems" type="Node" parent="." unique_id=1066650404]
+[node name="Systems" type="Node" parent="." unique_id=1402759477]
 
-[node name="SynergyTracker" parent="Systems" unique_id=1274941895 instance=ExtResource("6_synergy")]
+[node name="SynergyTracker" parent="Systems" unique_id=1033230313 instance=ExtResource("6_synergy")]
 
-[node name="StageManager" parent="Systems" unique_id=505084045 instance=ExtResource("7_stage")]
+[node name="StageManager" parent="Systems" unique_id=951560555 instance=ExtResource("7_stage")]
 
-[node name="CombatController" parent="Systems" unique_id=1900687402 instance=ExtResource("8_combat")]
+[node name="CombatController" parent="Systems" unique_id=2042545793 instance=ExtResource("8_combat")]
 
-[node name="SfxController" parent="Systems" unique_id=1555444044 instance=ExtResource("9_sfx")]
+[node name="SfxController" parent="Systems" unique_id=1018253163 instance=ExtResource("9_sfx")]
 
-[node name="ShopFlow" type="Node" parent="Systems" unique_id=1030883203 node_paths=PackedStringArray("merge_service", "transfer_service")]
+[node name="ShopFlow" type="Node" parent="Systems" unique_id=1897722278 node_paths=PackedStringArray("merge_service", "transfer_service")]
 script = ExtResource("10_shop_flow")
 merge_service = NodePath("Components/ShopMergeService")
 transfer_service = NodePath("Components/BenchBoardTransfer")
 
-[node name="Components" type="Node" parent="Systems/ShopFlow" unique_id=1081944870]
+[node name="Components" type="Node" parent="Systems/ShopFlow" unique_id=1587791369]
 
-[node name="ShopMergeService" parent="Systems/ShopFlow/Components" unique_id=423145983 instance=ExtResource("11_merge")]
+[node name="ShopMergeService" parent="Systems/ShopFlow/Components" unique_id=1479031023 instance=ExtResource("11_merge")]
 
-[node name="BenchBoardTransfer" parent="Systems/ShopFlow/Components" unique_id=764332971 instance=ExtResource("12_transfer")]
+[node name="BenchBoardTransfer" parent="Systems/ShopFlow/Components" unique_id=518889987 instance=ExtResource("12_transfer")]
 
-[node name="RoundFlow" type="Node" parent="Systems" unique_id=156331157 node_paths=PackedStringArray("round_state_machine")]
+[node name="RoundFlow" type="Node" parent="Systems" unique_id=659405784 node_paths=PackedStringArray("round_state_machine")]
 script = ExtResource("13_round_flow")
 round_state_machine = NodePath("Components/RoundStateMachine")
 
-[node name="Components" type="Node" parent="Systems/RoundFlow" unique_id=77501680]
+[node name="Components" type="Node" parent="Systems/RoundFlow" unique_id=1156673563]
 
-[node name="RoundStateMachine" parent="Systems/RoundFlow/Components" unique_id=1207594383 instance=ExtResource("14_rsm")]
+[node name="RoundStateMachine" parent="Systems/RoundFlow/Components" unique_id=761154990 instance=ExtResource("14_rsm")]

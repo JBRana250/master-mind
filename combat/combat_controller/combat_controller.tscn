@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://combat/combat_controller/combat_controller.gd" id="1_controller"]
 [ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/combat_state_machine.gd" id="2_sm"]
@@ -10,15 +10,27 @@
 [ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/resolving_action_state.gd" id="8_resolving"]
 [ext_resource type="Script" path="res://combat/combat_controller/components/combat_state_machine/states/ended_state.gd" id="9_ended"]
 [ext_resource type="PackedScene" path="res://combat/combat_controller/components/combat_action_runner/combat_action_runner.tscn" id="10_action_runner"]
+[ext_resource type="PackedScene" path="res://combat/components/combat_turn_presenter/combat_turn_presenter.tscn" id="11_turn_presenter"]
+[ext_resource type="PackedScene" path="res://combat/components/combat_ai_executor/combat_ai_executor.tscn" id="12_ai_executor"]
+[ext_resource type="PackedScene" path="res://combat/components/combat_event_bridge/combat_event_bridge.tscn" id="13_event_bridge"]
 
-[node name="CombatController" type="Node" node_paths=PackedStringArray("state_machine", "action_runner")]
+[node name="CombatController" type="Node" node_paths=PackedStringArray("state_machine", "action_runner", "turn_presenter", "ai_executor", "event_bridge")]
 script = ExtResource("1_controller")
 state_machine = NodePath("Components/CombatStateMachine")
 action_runner = NodePath("Components/CombatActionRunner")
+turn_presenter = NodePath("Components/CombatTurnPresenter")
+ai_executor = NodePath("Components/CombatAIExecutor")
+event_bridge = NodePath("Components/CombatEventBridge")
 
 [node name="Components" type="Node" parent="."]
 
 [node name="CombatActionRunner" parent="Components" instance=ExtResource("10_action_runner")]
+
+[node name="CombatTurnPresenter" parent="Components" instance=ExtResource("11_turn_presenter")]
+
+[node name="CombatAIExecutor" parent="Components" instance=ExtResource("12_ai_executor")]
+
+[node name="CombatEventBridge" parent="Components" instance=ExtResource("13_event_bridge")]
 
 [node name="CombatStateMachine" type="Node" parent="Components"]
 script = ExtResource("2_sm")

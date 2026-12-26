@@ -1,0 +1,27 @@
+class_name CombatEventBridge
+extends Node
+## Explicitly typed forwarding methods for the global EventBus contract.
+
+
+func emit_combat_started(stage_id: String) -> void:
+	EventBus.combat_started.emit(stage_id)
+
+
+func emit_turn_started(unit: BaseUnit, turn_number: int) -> void:
+	EventBus.turn_started.emit(unit, turn_number)
+
+
+func emit_turn_ended(unit: BaseUnit, turn_number: int) -> void:
+	EventBus.turn_ended.emit(unit, turn_number)
+
+
+func emit_damage_dealt(attacker: BaseUnit, defender: BaseUnit, amount: int, remaining_hp: int) -> void:
+	EventBus.damage_dealt.emit(attacker, defender, amount, remaining_hp)
+
+
+func emit_unit_defeated(unit: BaseUnit, tile: Vector2i) -> void:
+	EventBus.unit_defeated.emit(unit, tile)
+
+
+func emit_combat_ended(player_won: bool) -> void:
+	EventBus.combat_ended.emit(player_won)
