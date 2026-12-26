@@ -28,7 +28,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "reposition_button", "deployment_button", "stage_button", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "reposition_button", "deployment_button", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,7 +41,6 @@ phase_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel")
 gold_label = NodePath("VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel")
 reposition_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/RepositionButton")
 deployment_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/DeploymentButton")
-stage_button = NodePath("")
 fight_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton")
 pass_turn_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton")
 synergy_badges_root = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow")
@@ -84,7 +83,7 @@ layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="StageButton" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1593633546]
+[node name="StageLabel" type="Label" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=1593633546]
 custom_minimum_size = Vector2(215, 28)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12

@@ -14,7 +14,7 @@ signal pass_turn_pressed()
 @export var gold_label: Label
 @export var reposition_button: Button
 @export var deployment_button: Button
-@export var stage_button: Button
+@export var stage_label: Label
 @export var fight_button: Button
 @export var pass_turn_button: Button
 @export var synergy_badges_root: HBoxContainer
@@ -34,8 +34,6 @@ func _ready() -> void:
 		reposition_button.toggled.connect(_on_reposition_toggled)
 	if deployment_button != null and not deployment_button.pressed.is_connected(_on_deployment_pressed):
 		deployment_button.pressed.connect(_on_deployment_pressed)
-	if stage_button != null and not stage_button.pressed.is_connected(_on_stage_pressed):
-		stage_button.pressed.connect(_on_stage_pressed)
 	if fight_button != null and not fight_button.pressed.is_connected(_on_fight_pressed):
 		fight_button.pressed.connect(_on_fight_pressed)
 	if pass_turn_button != null and not pass_turn_button.pressed.is_connected(_on_pass_turn_pressed):
@@ -63,11 +61,11 @@ func set_deployment_visible(_is_visible: bool) -> void:
 
 
 func set_stage_info(stage_def: Dictionary, stage_index: int, total_stages: int) -> void:
-	if stage_button == null:
+	if stage_label == null:
 		return
 	var stage_name := str(stage_def.get("name", "Stage"))
 	var stage_type := str(stage_def.get("type", "regular")).to_upper()
-	stage_button.text = "Stage %d/%d: %s [%s]" % [stage_index + 1, maxi(1, total_stages), stage_name, stage_type]
+	stage_label.text = "Stage %d/%d: %s [%s]" % [stage_index + 1, maxi(1, total_stages), stage_name, stage_type]
 
 
 func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label: String = "") -> void:
@@ -78,8 +76,8 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label:
 	var in_result := phase_name == "RESULT" or in_victory or in_defeat
 	if reposition_button != null:
 		reposition_button.disabled = not in_shop
-	if stage_button != null:
-		stage_button.disabled = not in_shop
+	if stage_label != null:
+		stage_label.disabled = not in_shop
 	if pass_turn_button != null:
 		pass_turn_button.visible = in_combat and is_player_turn
 	if fight_button != null:
@@ -164,8 +162,8 @@ func _resolve_fallback_nodes() -> void:
 		reposition_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/RepositionButton") as Button
 	if deployment_button == null:
 		deployment_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/Row/DeploymentButton") as Button
-	if stage_button == null:
-		stage_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/StageButton") as Button
+	if stage_label == null:
+		stage_label = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/StageLabel") as Label
 	if fight_button == null:
 		fight_button = get_node_or_null(^"PanelContainer/MarginContainer/VBox/SynergyRow/FightButton") as Button
 	if pass_turn_button == null:
