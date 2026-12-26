@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="knightBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e8eef5"/>
+      <stop offset="100%" stop-color="#b4c0d0"/>
+    </linearGradient>
+    <linearGradient id="knightBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dce4ee"/>
+      <stop offset="100%" stop-color="#98a6b8"/>
+    </linearGradient>
+  </defs>
+  <!-- Contact shadow -->
+  <ellipse cx="128" cy="232" rx="72" ry="12" fill="#18202c" opacity="0.28"/>
+  <!-- Base -->
+  <path d="M68 222 C70 202 82 192 94 186 L166 186 C176 192 186 202 188 222 Z"
+        fill="url(#knightBase)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="60" y="216" width="136" height="18" rx="9"
+        fill="#cfd9e6" stroke="#1e2736" stroke-width="8"/>
+  <!-- Mane crest behind neck -->
+  <path d="M126 36 C168 44 190 86 182 138 C178 160 168 176 164 188 L138 188 C154 148 160 100 138 64 Z"
+        fill="#c4d0df" stroke="#1e2736" stroke-width="7" stroke-linejoin="round"/>
+  <!-- Horse head & neck silhouette -->
+  <path d="M88 188 C86 156 96 130 108 112 L76 118 C64 118 58 106 64 94 L82 64 C84 52 94 42 104 38 L108 22 L124 38 C150 42 166 64 166 96 C166 130 156 160 164 188 Z"
+        fill="url(#knightBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Ear detail -->
+  <path d="M108 42 L112 24 L124 40" fill="#eef4fa" stroke="#1e2736" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Eye & nostril -->
+  <circle cx="104" cy="72" r="6" fill="#1e2736"/>
+  <circle cx="102" cy="70" r="2" fill="#ffffff"/>
+  <circle cx="76" cy="100" r="4" fill="#1e2736"/>
+  <!-- Bridle / armor strap -->
+  <path d="M72 108 Q106 106 134 128" fill="none" stroke="#1e2736" stroke-width="6" stroke-linecap="round"/>
+  <path d="M98 182 C100 156 110 136 120 124" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <!-- Highlight on forehead -->
+  <path d="M94 52 Q108 46 120 50" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+  <!-- Shoulder chevron -->
+  <path d="M108 158 L128 144 L148 158" fill="none" stroke="#1e2736" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+</svg>

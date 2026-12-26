@@ -1,0 +1,5 @@
+{
+  "name": "Master Mind",
+  "description": "Godot 4.8 tactical chess autobattler (P1.1-P1.4) with interactive web preview and project archive download.",
+  "requestFramePermissions": []
+}

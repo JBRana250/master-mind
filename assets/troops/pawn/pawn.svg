@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="pawnBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#e8eef5"/>
+      <stop offset="100%" stop-color="#b8c4d4"/>
+    </linearGradient>
+    <linearGradient id="pawnBase" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dce4ee"/>
+      <stop offset="100%" stop-color="#9aa8ba"/>
+    </linearGradient>
+  </defs>
+  <!-- Grounded soft contact shadow -->
+  <ellipse cx="128" cy="232" rx="68" ry="12" fill="#18202c" opacity="0.28"/>
+  <!-- Pedestal base -->
+  <path d="M72 224 C72 204 86 196 96 190 L160 190 C170 196 184 204 184 224 Z"
+        fill="url(#pawnBase)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="64" y="218" width="128" height="16" rx="8"
+        fill="#cfd9e6" stroke="#1e2736" stroke-width="8"/>
+  <!-- Shield / torso -->
+  <path d="M92 190 C90 156 102 128 110 112 L146 112 C154 128 166 156 164 190 Z"
+        fill="url(#pawnBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Collar ring -->
+  <rect x="94" y="102" width="68" height="18" rx="9"
+        fill="#f4f8fc" stroke="#1e2736" stroke-width="7"/>
+  <!-- Helmet head -->
+  <circle cx="128" cy="70" r="36"
+          fill="url(#pawnBody)" stroke="#1e2736" stroke-width="8"/>
+  <!-- Specular highlight -->
+  <ellipse cx="114" cy="56" rx="10" ry="14" fill="#ffffff" opacity="0.85" transform="rotate(-24 114 56)"/>
+  <path d="M108 176 C108 156 112 136 118 122" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+  <!-- Small vanguard shield emblem -->
+  <path d="M128 134 L144 142 L140 166 L128 176 L116 166 L112 142 Z"
+        fill="#d3deec" stroke="#1e2736" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Tiny visor accent -->
+  <line x1="114" y1="74" x2="142" y2="74" stroke="#1e2736" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+</svg>

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://units/components/sprite_display/sprite_display.gd" id="1_sprite_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shadow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.06, 0.08, 0.12, 0.38)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shadow"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.01
+radial_segments = 24
+
+[node name="SpriteDisplay" type="Node3D"]
+script = ExtResource("1_sprite_script")
+
+[node name="ShadowDisc" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.056, 0)
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_shadow")
+mesh = SubResource("CylinderMesh_shadow")
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
+pixel_size = 0.0044
+billboard = 2
+shaded = false
+double_sided = true
+texture_filter = 3
+
+[node name="StarLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.18, 0)
+billboard = 2
+no_depth_test = false
+render_priority = 2
+modulate = Color(0.95, 0.95, 0.95, 0.92)
+outline_modulate = Color(0.08, 0.1, 0.14, 0.95)
+text = "★"
+font_size = 42
+outline_size = 10

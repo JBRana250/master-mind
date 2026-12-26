@@ -1,0 +1,125 @@
+{
+	"board": {"width": 8, "height": 8},
+	"stages": [
+		{
+			"id": "stage_01_regular",
+			"name": "Skirmish",
+			"type": "regular",
+			"gold_reward": 5,
+			"enemies": [
+				{
+					"troop_id": "pawn",
+					"star": 1,
+					"tile": [
+						2,
+						6
+					]
+				},
+				{
+					"troop_id": "pawn",
+					"star": 1,
+					"tile": [
+						5,
+						6
+					]
+				},
+				{
+					"troop_id": "knight",
+					"star": 1,
+					"tile": [
+						4,
+						7
+					]
+				}
+			]
+		},
+		{
+			"id": "stage_02_elite",
+			"name": "Elite Guard",
+			"type": "elite",
+			"gold_reward": 8,
+			"enemies": [
+				{
+					"troop_id": "pawn",
+					"star": 2,
+					"tile": [
+						3,
+						6
+					]
+				},
+				{
+					"troop_id": "pawn",
+					"star": 2,
+					"tile": [
+						4,
+						6
+					]
+				},
+				{
+					"troop_id": "knight",
+					"star": 1,
+					"tile": [
+						1,
+						7
+					]
+				},
+				{
+					"troop_id": "bishop",
+					"star": 2,
+					"tile": [
+						5,
+						7
+					]
+				}
+			]
+		},
+		{
+			"id": "stage_03_boss",
+			"name": "The Master",
+			"type": "boss",
+			"gold_reward": 12,
+			"enemies": [
+				{
+					"troop_id": "pawn",
+					"star": 2,
+					"tile": [
+						2,
+						6
+					]
+				},
+				{
+					"troop_id": "pawn",
+					"star": 2,
+					"tile": [
+						5,
+						6
+					]
+				},
+				{
+					"troop_id": "knight",
+					"star": 2,
+					"tile": [
+						1,
+						7
+					]
+				},
+				{
+					"troop_id": "bishop",
+					"star": 2,
+					"tile": [
+						5,
+						7
+					]
+				},
+				{
+					"troop_id": "rook",
+					"star": 3,
+					"tile": [
+						4,
+						7
+					]
+				}
+			]
+		}
+	]
+}

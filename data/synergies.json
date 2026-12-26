@@ -1,0 +1,68 @@
+{
+	"synergies": [
+		{
+			"id": "vanguard",
+			"name": "Vanguard",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "hp",
+							"op": "multiply",
+							"value": 1.2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "royal",
+			"name": "Royal",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "attack",
+							"op": "multiply",
+							"value": 1.2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "mobile",
+			"name": "Mobile",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "agility",
+							"op": "add",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "fortress",
+			"name": "Fortress",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "hp",
+							"op": "add",
+							"value": 30
+						}
+					]
+				}
+			]
+		}
+	]
+}

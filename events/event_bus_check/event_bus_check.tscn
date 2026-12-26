@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://eomlu2kng8of"]
+
+[ext_resource type="Script" uid="uid://dnfh3acpw6rf6" path="res://events/event_bus_check/event_bus_check.gd" id="1_script"]
+
+[node name="EventBusCheck" type="Node" unique_id=891392950]
+script = ExtResource("1_script")

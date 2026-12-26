@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://units/base_unit/base_unit.gd" id="1_base_script"]
+[ext_resource type="PackedScene" path="res://units/components/sprite_display/sprite_display.tscn" id="2_sprite_scene"]
+[ext_resource type="Script" path="res://units/components/grid_position/grid_position.gd" id="3_grid_script"]
+[ext_resource type="Script" path="res://units/components/stats_component/stats_component.gd" id="4_stats_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/state_machine.gd" id="5_sm_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/states/idle_state.gd" id="6_idle_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/states/selected_state.gd" id="7_selected_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/states/moving_state.gd" id="8_moving_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/states/attacking_state.gd" id="9_attacking_script"]
+[ext_resource type="Script" path="res://units/components/state_machine/states/defeated_state.gd" id="10_defeated_script"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+shading_mode = 0
+albedo_color = Color(1, 0.82, 0.2, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.34
+outer_radius = 0.43
+rings = 24
+ring_segments = 12
+
+[node name="BaseUnit" type="Node3D"]
+script = ExtResource("1_base_script")
+
+[node name="SpriteDisplay" parent="." instance=ExtResource("2_sprite_scene")]
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, 0.075, 0)
+visible = false
+cast_shadow = 0
+material_override = SubResource("StandardMaterial3D_ring")
+mesh = SubResource("TorusMesh_ring")
+
+[node name="GridPosition" type="Node" parent="."]
+script = ExtResource("3_grid_script")
+
+[node name="StatsComponent" type="Node" parent="."]
+script = ExtResource("4_stats_script")
+
+[node name="StateMachine" type="Node" parent="."]
+script = ExtResource("5_sm_script")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("6_idle_script")
+
+[node name="Selected" type="Node" parent="StateMachine"]
+script = ExtResource("7_selected_script")
+
+[node name="Moving" type="Node" parent="StateMachine"]
+script = ExtResource("8_moving_script")
+
+[node name="Attacking" type="Node" parent="StateMachine"]
+script = ExtResource("9_attacking_script")
+
+[node name="Defeated" type="Node" parent="StateMachine"]
+script = ExtResource("10_defeated_script")
