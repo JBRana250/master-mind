@@ -1,15 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dfq1uf78x8gym"]
 
-[ext_resource type="Script" path="res://units/base_unit/base_unit.gd" id="1_base_script"]
+[ext_resource type="Script" uid="uid://dcfupamsk51br" path="res://units/base_unit/base_unit.gd" id="1_base_script"]
 [ext_resource type="PackedScene" path="res://units/components/sprite_display/sprite_display.tscn" id="2_sprite_scene"]
-[ext_resource type="Script" path="res://units/components/grid_position/grid_position.gd" id="3_grid_script"]
-[ext_resource type="Script" path="res://units/components/stats_component/stats_component.gd" id="4_stats_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/state_machine.gd" id="5_sm_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/states/idle_state.gd" id="6_idle_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/states/selected_state.gd" id="7_selected_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/states/moving_state.gd" id="8_moving_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/states/attacking_state.gd" id="9_attacking_script"]
-[ext_resource type="Script" path="res://units/components/state_machine/states/defeated_state.gd" id="10_defeated_script"]
+[ext_resource type="Script" uid="uid://ctmw8q358vkr0" path="res://units/components/grid_position/grid_position.gd" id="3_grid_script"]
+[ext_resource type="Script" uid="uid://d1xkli67quew3" path="res://units/components/stats_component/stats_component.gd" id="4_stats_script"]
+[ext_resource type="Script" uid="uid://by4dtlhy4mmut" path="res://units/components/state_machine/state_machine.gd" id="5_sm_script"]
+[ext_resource type="Script" uid="uid://chin8e1no72hg" path="res://units/components/state_machine/states/idle_state.gd" id="6_idle_script"]
+[ext_resource type="Script" uid="uid://c5f5fojdxki71" path="res://units/components/state_machine/states/selected_state.gd" id="7_selected_script"]
+[ext_resource type="Script" uid="uid://w4r45huj5om" path="res://units/components/state_machine/states/moving_state.gd" id="8_moving_script"]
+[ext_resource type="Script" uid="uid://cgllyoul7jx" path="res://units/components/state_machine/states/attacking_state.gd" id="9_attacking_script"]
+[ext_resource type="Script" uid="uid://cqrpnxda4kv7g" path="res://units/components/state_machine/states/defeated_state.gd" id="10_defeated_script"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
 shading_mode = 0
@@ -21,39 +21,39 @@ outer_radius = 0.43
 rings = 24
 ring_segments = 12
 
-[node name="BaseUnit" type="Node3D"]
+[node name="BaseUnit" type="Node3D" unique_id=460467934]
 script = ExtResource("1_base_script")
 
-[node name="SpriteDisplay" parent="." instance=ExtResource("2_sprite_scene")]
+[node name="SpriteDisplay" parent="." unique_id=904286210 instance=ExtResource("2_sprite_scene")]
 
-[node name="SelectionRing" type="MeshInstance3D" parent="."]
+[node name="SelectionRing" type="MeshInstance3D" parent="." unique_id=1939098642]
 transform = Transform3D(1, 0, 0, 0, 0.35, 0, 0, 0, 1, 0, 0.075, 0)
 visible = false
-cast_shadow = 0
 material_override = SubResource("StandardMaterial3D_ring")
+cast_shadow = 0
 mesh = SubResource("TorusMesh_ring")
 
-[node name="GridPosition" type="Node" parent="."]
+[node name="GridPosition" type="Node" parent="." unique_id=708176602]
 script = ExtResource("3_grid_script")
 
-[node name="StatsComponent" type="Node" parent="."]
+[node name="StatsComponent" type="Node" parent="." unique_id=448893432]
 script = ExtResource("4_stats_script")
 
-[node name="StateMachine" type="Node" parent="."]
+[node name="StateMachine" type="Node" parent="." unique_id=394367874]
 script = ExtResource("5_sm_script")
 initial_state = NodePath("Idle")
 
-[node name="Idle" type="Node" parent="StateMachine"]
+[node name="Idle" type="Node" parent="StateMachine" unique_id=2032668679]
 script = ExtResource("6_idle_script")
 
-[node name="Selected" type="Node" parent="StateMachine"]
+[node name="Selected" type="Node" parent="StateMachine" unique_id=817645679]
 script = ExtResource("7_selected_script")
 
-[node name="Moving" type="Node" parent="StateMachine"]
+[node name="Moving" type="Node" parent="StateMachine" unique_id=946963398]
 script = ExtResource("8_moving_script")
 
-[node name="Attacking" type="Node" parent="StateMachine"]
+[node name="Attacking" type="Node" parent="StateMachine" unique_id=1991659161]
 script = ExtResource("9_attacking_script")
 
-[node name="Defeated" type="Node" parent="StateMachine"]
+[node name="Defeated" type="Node" parent="StateMachine" unique_id=609812257]
 script = ExtResource("10_defeated_script")
