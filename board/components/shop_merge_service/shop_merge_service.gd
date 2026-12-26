@@ -61,6 +61,34 @@ func purchase_offer(slot_index: int, troop_def: Dictionary) -> void:
 	roster_changed.emit()
 
 
+func place_or_merge_unit(troop_id: String, star: int = 1) -> bool:
+	if _board == null or _bench == null or _bench_units_root == null:
+		push_error("ShopMergeService: missing required references.")
+		return false
+	var has_space := _bench.occupancy.has_free_slot()
+	var can_merge := MergeResolver.would_trigger_merge(
+		collect_player_units(),
+		troop_id,
+		star,
+		_get_merge_count()
+	)
+	if not has_space and not can_merge:
+		status_reported.emit("Bench is full! Deploy or merge troops first.")
+		return false
+	var unit := UnitFactory.create_unit(troop_id, UnitGridPosition.Team.PLAYER, star)
+	if unit == null:
+		return false
+	_bench_units_root.add_child(unit)
+	unit.visible = true
+	if has_space:
+		_bench.occupancy.place_unit(unit)
+		resolve_all_merges()
+	else:
+		_merge_overflow_unit(unit)
+	roster_changed.emit()
+	return true
+
+
 func resolve_all_merges() -> int:
 	if _board == null or _bench == null:
 		return 0

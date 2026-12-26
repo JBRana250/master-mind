@@ -42,6 +42,10 @@ func cycle_stage() -> Dictionary:
 	return stage_def
 
 
+func has_next_stage() -> bool:
+	return _current_index + 1 < _stages.size()
+
+
 func advance_stage() -> Dictionary:
 	if _stages.is_empty():
 		return {}
@@ -51,6 +55,28 @@ func advance_stage() -> Dictionary:
 	spawn_current_enemies()
 	stage_changed.emit(stage_def, _current_index, _stages.size())
 	return stage_def
+
+
+func reset_to_first_stage() -> Dictionary:
+	if _stages.is_empty():
+		return {}
+	_current_index = 0
+	var stage_def := get_current_stage()
+	spawn_current_enemies()
+	stage_changed.emit(stage_def, _current_index, _stages.size())
+	return stage_def
+
+
+func select_stage_by_type(stage_type: String) -> Dictionary:
+	for i in range(_stages.size()):
+		var entry := _stages[i] as Dictionary
+		if str(entry.get("type", "")) == stage_type:
+			_current_index = i
+			var stage_def := get_current_stage()
+			spawn_current_enemies()
+			stage_changed.emit(stage_def, _current_index, _stages.size())
+			return stage_def
+	return {}
 
 
 func spawn_current_enemies() -> bool:
