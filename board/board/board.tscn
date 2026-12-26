@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bn03a1i6m1avf"]
 
-[ext_resource type="Script" path="res://board/board/board.gd" id="1_board_script"]
+[ext_resource type="Script" uid="uid://csi1btd05qo8o" path="res://board/board/board.gd" id="1_board_script"]
 [ext_resource type="PackedScene" path="res://board/board_tile/board_tile.tscn" id="2_tile_scene"]
 [ext_resource type="PackedScene" path="res://board/camera_rig/board_camera_rig.tscn" id="3_camera_rig"]
 [ext_resource type="PackedScene" path="res://board/board_input/board_input.tscn" id="4_board_input"]
@@ -8,6 +8,9 @@
 [ext_resource type="PackedScene" path="res://units/knight/knight.tscn" id="6_knight_scene"]
 [ext_resource type="PackedScene" path="res://units/bishop/bishop.tscn" id="7_bishop_scene"]
 [ext_resource type="PackedScene" path="res://units/rook/rook.tscn" id="8_rook_scene"]
+[ext_resource type="PackedScene" path="res://board/components/board_highlighter/board_highlighter.tscn" id="9_board_highlighter"]
+[ext_resource type="PackedScene" path="res://board/components/board_occupancy/board_occupancy.tscn" id="10_board_occupancy"]
+[ext_resource type="PackedScene" path="res://board/components/board_selection_controller/board_selection_controller.tscn" id="11_board_selection_controller"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env"]
 sky_top_color = Color(0.14, 0.19, 0.28, 1)
@@ -27,51 +30,380 @@ ambient_light_energy = 0.72
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_frame"]
 albedo_color = Color(0.18, 0.15, 0.13, 1)
-roughness = 0.65
 metallic = 0.08
+roughness = 0.65
 
 [sub_resource type="BoxMesh" id="BoxMesh_frame"]
 size = Vector3(8.56, 0.28, 8.56)
 
-[node name="Board" type="Node3D"]
-script = ExtResource("1_board_script")
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ypv18"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_70l12"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jadu7"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t5cp1"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q0r75"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iae57"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vcwog"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sif15"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rt565"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u32xl"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ba6rb"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xjm12"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p48pl"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qbced"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85hgp"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u2agf"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ogcy"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gd80"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a3qva"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ux8ck"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_01nxj"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_juks8"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y3o3r"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wf2ac"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_823cw"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_agf32"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qjty0"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tx2yo"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_63lqa"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7bk50"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wceuv"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_esu0m"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ni31v"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dq2i7"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p0qbq"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hkmpe"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k5ep2"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w3d32"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3fnvp"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bjstf"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vfcvv"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b37oy"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hub3h"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vo17a"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x0gda"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ydhy"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oc80g"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jhxlm"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6kquk"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e5haj"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nuwh1"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v0q6v"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qti2s"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8lp6x"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g55sb"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ntaur"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5wuga"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u22op"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ef3tk"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j85sv"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d2lje"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4hpio"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2wsbg"]
+albedo_color = Color(0.9, 0.86, 0.78, 1)
+metallic = 0.04
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0hwj4"]
+albedo_color = Color(0.35, 0.4, 0.47, 1)
+metallic = 0.04
+roughness = 0.72
+
+[node name="Board" type="Node3D" unique_id=1614599395 node_paths=PackedStringArray("tiles_root", "units_root", "components_root", "highlighter", "occupancy", "selection_controller", "camera_rig", "board_input")]
+script = ExtResource("1_board_script")
+tiles_root = NodePath("Tiles")
+units_root = NodePath("Units")
+components_root = NodePath("Components")
+highlighter = NodePath("Components/BoardHighlighter")
+occupancy = NodePath("Components/BoardOccupancy")
+selection_controller = NodePath("Components/BoardSelectionController")
+camera_rig = NodePath("BoardCameraRig")
+board_input = NodePath("BoardInput")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2009653318]
 environment = SubResource("Environment_board")
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=305988405]
 transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 4, 10, 6)
 light_color = Color(1, 0.96, 0.9, 1)
 light_energy = 1.15
 shadow_enabled = true
 
-[node name="BoardFrame" type="MeshInstance3D" parent="."]
+[node name="BoardFrame" type="MeshInstance3D" parent="." unique_id=1772379760]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
 material_override = SubResource("StandardMaterial3D_frame")
 mesh = SubResource("BoxMesh_frame")
 
-[node name="Tiles" type="Node3D" parent="."]
+[node name="Tiles" type="Node3D" parent="." unique_id=711845190]
 
-[node name="Tile_0_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_0" parent="Tiles" unique_id=237023159 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 3.5)
-grid_pos = Vector2i(0, 0)
+material_override = SubResource("StandardMaterial3D_ypv18")
 is_dark_tile = true
 is_deployment_tile = true
 metadata/grid_x = 0
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_1_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_0" parent="Tiles" unique_id=635285138 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_70l12")
 grid_pos = Vector2i(1, 0)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 1
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_2_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_0" parent="Tiles" unique_id=1286103255 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_jadu7")
 grid_pos = Vector2i(2, 0)
 is_dark_tile = true
 is_deployment_tile = true
@@ -79,17 +411,18 @@ metadata/grid_x = 2
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_3_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_0" parent="Tiles" unique_id=1452229050 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_t5cp1")
 grid_pos = Vector2i(3, 0)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 3
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_4_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_0" parent="Tiles" unique_id=636956249 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_q0r75")
 grid_pos = Vector2i(4, 0)
 is_dark_tile = true
 is_deployment_tile = true
@@ -97,17 +430,18 @@ metadata/grid_x = 4
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_5_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_0" parent="Tiles" unique_id=682355363 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_iae57")
 grid_pos = Vector2i(5, 0)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 5
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_6_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_0" parent="Tiles" unique_id=1740244022 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_vcwog")
 grid_pos = Vector2i(6, 0)
 is_dark_tile = true
 is_deployment_tile = true
@@ -115,26 +449,27 @@ metadata/grid_x = 6
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_7_0" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_0" parent="Tiles" unique_id=925579024 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 3.5)
+material_override = SubResource("StandardMaterial3D_sif15")
 grid_pos = Vector2i(7, 0)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 7
 metadata/grid_y = 0
 metadata/tile_type = "deployment"
 
-[node name="Tile_0_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_1" parent="Tiles" unique_id=800685261 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_rt565")
 grid_pos = Vector2i(0, 1)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 0
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_1_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_1" parent="Tiles" unique_id=1934156007 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_u32xl")
 grid_pos = Vector2i(1, 1)
 is_dark_tile = true
 is_deployment_tile = true
@@ -142,17 +477,18 @@ metadata/grid_x = 1
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_2_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_1" parent="Tiles" unique_id=1669243198 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_ba6rb")
 grid_pos = Vector2i(2, 1)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 2
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_3_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_1" parent="Tiles" unique_id=900154043 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_xjm12")
 grid_pos = Vector2i(3, 1)
 is_dark_tile = true
 is_deployment_tile = true
@@ -160,17 +496,18 @@ metadata/grid_x = 3
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_4_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_1" parent="Tiles" unique_id=1910569950 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_p48pl")
 grid_pos = Vector2i(4, 1)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 4
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_5_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_1" parent="Tiles" unique_id=833456337 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_qbced")
 grid_pos = Vector2i(5, 1)
 is_dark_tile = true
 is_deployment_tile = true
@@ -178,17 +515,18 @@ metadata/grid_x = 5
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_6_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_1" parent="Tiles" unique_id=1367362335 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_85hgp")
 grid_pos = Vector2i(6, 1)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 6
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_7_1" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_1" parent="Tiles" unique_id=1779767866 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 2.5)
+material_override = SubResource("StandardMaterial3D_u2agf")
 grid_pos = Vector2i(7, 1)
 is_dark_tile = true
 is_deployment_tile = true
@@ -196,8 +534,9 @@ metadata/grid_x = 7
 metadata/grid_y = 1
 metadata/tile_type = "deployment"
 
-[node name="Tile_0_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_2" parent="Tiles" unique_id=1719912187 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_1ogcy")
 grid_pos = Vector2i(0, 2)
 is_dark_tile = true
 is_deployment_tile = true
@@ -205,17 +544,18 @@ metadata/grid_x = 0
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_1_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_2" parent="Tiles" unique_id=27595839 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_2gd80")
 grid_pos = Vector2i(1, 2)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 1
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_2_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_2" parent="Tiles" unique_id=1649112394 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_a3qva")
 grid_pos = Vector2i(2, 2)
 is_dark_tile = true
 is_deployment_tile = true
@@ -223,17 +563,18 @@ metadata/grid_x = 2
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_3_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_2" parent="Tiles" unique_id=2044129022 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_ux8ck")
 grid_pos = Vector2i(3, 2)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 3
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_4_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_2" parent="Tiles" unique_id=776373315 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_01nxj")
 grid_pos = Vector2i(4, 2)
 is_dark_tile = true
 is_deployment_tile = true
@@ -241,17 +582,18 @@ metadata/grid_x = 4
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_5_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_2" parent="Tiles" unique_id=375801622 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_juks8")
 grid_pos = Vector2i(5, 2)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 5
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_6_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_2" parent="Tiles" unique_id=1800101246 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_y3o3r")
 grid_pos = Vector2i(6, 2)
 is_dark_tile = true
 is_deployment_tile = true
@@ -259,26 +601,27 @@ metadata/grid_x = 6
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_7_2" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_2" parent="Tiles" unique_id=113206876 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 1.5)
+material_override = SubResource("StandardMaterial3D_wf2ac")
 grid_pos = Vector2i(7, 2)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 7
 metadata/grid_y = 2
 metadata/tile_type = "deployment"
 
-[node name="Tile_0_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_3" parent="Tiles" unique_id=794385992 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_823cw")
 grid_pos = Vector2i(0, 3)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 0
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_1_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_3" parent="Tiles" unique_id=76730365 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_agf32")
 grid_pos = Vector2i(1, 3)
 is_dark_tile = true
 is_deployment_tile = true
@@ -286,17 +629,18 @@ metadata/grid_x = 1
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_2_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_3" parent="Tiles" unique_id=1462451515 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_qjty0")
 grid_pos = Vector2i(2, 3)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 2
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_3_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_3" parent="Tiles" unique_id=1574650420 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_tx2yo")
 grid_pos = Vector2i(3, 3)
 is_dark_tile = true
 is_deployment_tile = true
@@ -304,17 +648,18 @@ metadata/grid_x = 3
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_4_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_3" parent="Tiles" unique_id=1238061438 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_63lqa")
 grid_pos = Vector2i(4, 3)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 4
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_5_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_3" parent="Tiles" unique_id=1103315556 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_7bk50")
 grid_pos = Vector2i(5, 3)
 is_dark_tile = true
 is_deployment_tile = true
@@ -322,17 +667,18 @@ metadata/grid_x = 5
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_6_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_3" parent="Tiles" unique_id=1862422399 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_wceuv")
 grid_pos = Vector2i(6, 3)
-is_dark_tile = false
 is_deployment_tile = true
 metadata/grid_x = 6
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_7_3" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_3" parent="Tiles" unique_id=1277902534 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_esu0m")
 grid_pos = Vector2i(7, 3)
 is_dark_tile = true
 is_deployment_tile = true
@@ -340,350 +686,331 @@ metadata/grid_x = 7
 metadata/grid_y = 3
 metadata/tile_type = "deployment"
 
-[node name="Tile_0_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_4" parent="Tiles" unique_id=204714422 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_ni31v")
 grid_pos = Vector2i(0, 4)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 0
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_1_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_4" parent="Tiles" unique_id=874332841 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_dq2i7")
 grid_pos = Vector2i(1, 4)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 1
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_2_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_4" parent="Tiles" unique_id=2069089399 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_p0qbq")
 grid_pos = Vector2i(2, 4)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 2
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_3_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_4" parent="Tiles" unique_id=2059842672 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_hkmpe")
 grid_pos = Vector2i(3, 4)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 3
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_4_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_4" parent="Tiles" unique_id=1695812323 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_k5ep2")
 grid_pos = Vector2i(4, 4)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 4
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_5_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_4" parent="Tiles" unique_id=48026437 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_w3d32")
 grid_pos = Vector2i(5, 4)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 5
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_6_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_4" parent="Tiles" unique_id=1676943347 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_3fnvp")
 grid_pos = Vector2i(6, 4)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 6
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_7_4" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_4" parent="Tiles" unique_id=1380728282 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_bjstf")
 grid_pos = Vector2i(7, 4)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 7
 metadata/grid_y = 4
 metadata/tile_type = "enemy"
 
-[node name="Tile_0_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_5" parent="Tiles" unique_id=526166668 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_vfcvv")
 grid_pos = Vector2i(0, 5)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 0
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_1_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_5" parent="Tiles" unique_id=77841578 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_b37oy")
 grid_pos = Vector2i(1, 5)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 1
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_2_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_5" parent="Tiles" unique_id=327275734 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_hub3h")
 grid_pos = Vector2i(2, 5)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 2
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_3_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_5" parent="Tiles" unique_id=401579557 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_vo17a")
 grid_pos = Vector2i(3, 5)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 3
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_4_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_5" parent="Tiles" unique_id=1633797309 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_x0gda")
 grid_pos = Vector2i(4, 5)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 4
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_5_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_5" parent="Tiles" unique_id=1502889935 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_2ydhy")
 grid_pos = Vector2i(5, 5)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 5
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_6_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_5" parent="Tiles" unique_id=865199963 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_oc80g")
 grid_pos = Vector2i(6, 5)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 6
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_7_5" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_5" parent="Tiles" unique_id=1449735668 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -1.5)
+material_override = SubResource("StandardMaterial3D_jhxlm")
 grid_pos = Vector2i(7, 5)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 7
 metadata/grid_y = 5
 metadata/tile_type = "enemy"
 
-[node name="Tile_0_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_6" parent="Tiles" unique_id=944771095 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_6kquk")
 grid_pos = Vector2i(0, 6)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 0
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_1_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_6" parent="Tiles" unique_id=1193000858 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_e5haj")
 grid_pos = Vector2i(1, 6)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 1
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_2_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_6" parent="Tiles" unique_id=1232653292 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_nuwh1")
 grid_pos = Vector2i(2, 6)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 2
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_3_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_6" parent="Tiles" unique_id=21953247 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_v0q6v")
 grid_pos = Vector2i(3, 6)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 3
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_4_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_6" parent="Tiles" unique_id=1021329332 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_qti2s")
 grid_pos = Vector2i(4, 6)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 4
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_5_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_6" parent="Tiles" unique_id=303790361 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_8lp6x")
 grid_pos = Vector2i(5, 6)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 5
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_6_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_6" parent="Tiles" unique_id=875175881 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_g55sb")
 grid_pos = Vector2i(6, 6)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 6
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_7_6" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_6" parent="Tiles" unique_id=1361058614 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -2.5)
+material_override = SubResource("StandardMaterial3D_ntaur")
 grid_pos = Vector2i(7, 6)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 7
 metadata/grid_y = 6
 metadata/tile_type = "enemy"
 
-[node name="Tile_0_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_0_7" parent="Tiles" unique_id=1865602107 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_5wuga")
 grid_pos = Vector2i(0, 7)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 0
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_1_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_1_7" parent="Tiles" unique_id=308993450 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_u22op")
 grid_pos = Vector2i(1, 7)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 1
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_2_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_2_7" parent="Tiles" unique_id=1056118175 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_ef3tk")
 grid_pos = Vector2i(2, 7)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 2
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_3_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_3_7" parent="Tiles" unique_id=1857028692 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_j85sv")
 grid_pos = Vector2i(3, 7)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 3
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_4_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_4_7" parent="Tiles" unique_id=467956443 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_d2lje")
 grid_pos = Vector2i(4, 7)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 4
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_5_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_5_7" parent="Tiles" unique_id=1751028830 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_4hpio")
 grid_pos = Vector2i(5, 7)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 5
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_6_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_6_7" parent="Tiles" unique_id=681175186 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_2wsbg")
 grid_pos = Vector2i(6, 7)
-is_dark_tile = false
-is_deployment_tile = false
 metadata/grid_x = 6
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Tile_7_7" parent="Tiles" instance=ExtResource("2_tile_scene")]
+[node name="Tile_7_7" parent="Tiles" unique_id=1842708914 instance=ExtResource("2_tile_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, -3.5)
+material_override = SubResource("StandardMaterial3D_0hwj4")
 grid_pos = Vector2i(7, 7)
 is_dark_tile = true
-is_deployment_tile = false
 metadata/grid_x = 7
 metadata/grid_y = 7
 metadata/tile_type = "enemy"
 
-[node name="Units" type="Node3D" parent="."]
+[node name="Units" type="Node3D" parent="." unique_id=1561487499]
 
-[node name="PlayerPawn" parent="Units" instance=ExtResource("5_pawn_scene")]
+[node name="PlayerPawn" parent="Units" unique_id=269939095 instance=ExtResource("5_pawn_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, 0.5)
-team = 0
-star = 1
 grid_pos = Vector2i(2, 3)
 
-[node name="PlayerPawn2" parent="Units" instance=ExtResource("5_pawn_scene")]
+[node name="PlayerPawn2" parent="Units" unique_id=1713140764 instance=ExtResource("5_pawn_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, 2.5)
-team = 0
-star = 1
 grid_pos = Vector2i(4, 1)
 
-[node name="PlayerKnight" parent="Units" instance=ExtResource("6_knight_scene")]
+[node name="PlayerKnight" parent="Units" unique_id=665231625 instance=ExtResource("6_knight_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.05, 3.5)
-team = 0
-star = 1
 grid_pos = Vector2i(1, 0)
 
-[node name="PlayerBishop" parent="Units" instance=ExtResource("7_bishop_scene")]
+[node name="PlayerBishop" parent="Units" unique_id=1414495637 instance=ExtResource("7_bishop_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, 3.5)
-team = 0
 star = 2
 grid_pos = Vector2i(5, 0)
 
-[node name="PlayerRook" parent="Units" instance=ExtResource("8_rook_scene")]
+[node name="PlayerRook" parent="Units" unique_id=919077559 instance=ExtResource("8_rook_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, 3.5)
-team = 0
-star = 1
 grid_pos = Vector2i(3, 0)
 
-[node name="EnemyPawn" parent="Units" instance=ExtResource("5_pawn_scene")]
+[node name="EnemyPawn" parent="Units" unique_id=133158134 instance=ExtResource("5_pawn_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.05, -0.5)
 team = 1
-star = 1
 grid_pos = Vector2i(3, 4)
 
-[node name="EnemyKnight" parent="Units" instance=ExtResource("6_knight_scene")]
+[node name="EnemyKnight" parent="Units" unique_id=1225170835 instance=ExtResource("6_knight_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, -1.5)
 team = 1
-star = 1
 grid_pos = Vector2i(5, 5)
 
-[node name="EnemyBishop" parent="Units" instance=ExtResource("7_bishop_scene")]
+[node name="EnemyBishop" parent="Units" unique_id=248086321 instance=ExtResource("7_bishop_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.05, -2.5)
 team = 1
 star = 2
 grid_pos = Vector2i(2, 6)
 
-[node name="EnemyRook" parent="Units" instance=ExtResource("8_rook_scene")]
+[node name="EnemyRook" parent="Units" unique_id=226734622 instance=ExtResource("8_rook_scene")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.05, -3.5)
 team = 1
 star = 3
 grid_pos = Vector2i(4, 7)
 
-[node name="BoardCameraRig" parent="." instance=ExtResource("3_camera_rig")]
+[node name="Components" type="Node3D" parent="." unique_id=1922002742]
 
-[node name="BoardInput" parent="." instance=ExtResource("4_board_input")]
+[node name="BoardHighlighter" parent="Components" unique_id=1275955568 instance=ExtResource("9_board_highlighter")]
+
+[node name="BoardOccupancy" parent="Components" unique_id=1289531504 instance=ExtResource("10_board_occupancy")]
+
+[node name="BoardSelectionController" parent="Components" unique_id=959636747 instance=ExtResource("11_board_selection_controller")]
+
+[node name="BoardCameraRig" parent="." unique_id=56417508 instance=ExtResource("3_camera_rig")]
+
+[node name="BoardInput" parent="." unique_id=1359429227 instance=ExtResource("4_board_input")]

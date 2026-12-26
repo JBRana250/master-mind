@@ -1,95 +1,86 @@
-# AGENTS.md — Master Mind
+# \# AGENTS.md — Master Mind
 
-## 1\. Game Overview
+# 
 
-* **Working Title:** Master Mind
-* **Genre:** Autobattler-style tactics (inspired by *Teamfight Tactics*) with chess-based combat that is **manual by default**.
-* **Perspective \& Visuals:** 3D top-down view using handcrafted 2D billboarded sprites.
-* **Target Platforms:** Web, Windows, Linux, macOS, Console, Mobile.
-* **Current Milestone:** Design *(Next: Prototype)*
-* **Core Loop:**
+# \## 1. Game Overview
 
-  1. Buy troops from the shop.
-  2. Merge **3x identical troops** to upgrade them (1-star → 2-star → 3-star).
-  3. Build synergies between troops sharing the same tag/grouping for powerful effects.
-  4. Enter chess-style combat — move order is determined by each unit's **Agility stat** rather than strict alternating turns.
-  5. Defeat the opponent, earn gold, return to the shop to upgrade/reorganize.
-  6. Repeat across **regular stages**, **elite stages**, and **boss stages** until the end.
+# \* \*\*Working Title:\*\* Master Mind
 
-## 2\. Tech Stack
+# \* \*\*Genre:\*\* Autobattler-style tactics (inspired by \*Teamfight Tactics\*) with chess-based combat that is \*\*manual by default\*\*.
 
-* **Engine:** Godot 4.8
-* **Language:** GDScript
+# \* \*\*Perspective \& Visuals:\*\* 3D top-down view using handcrafted 2D billboarded sprites.
 
-## 3\. Project Structure
+# \* \*\*Target Platforms:\*\* Web, Windows, Linux, macOS, Console, Mobile.
 
-* Organize by **major system**, co-locating each object's scene and script inside its subdirectory.
+# \* \*\*Current Milestone:\*\* Design \*(Next: Prototype)\*
 
-  * Example:
+# \* \*\*Core Loop:\*\* Buy troops → merge \*\*3x identical troops\*\* (1★ → 2★ → 3★) → stack tag synergies → fight manual chess combat with \*\*Agility-based move order\*\* → earn gold → upgrade/reorganize across \*\*regular, elite, and boss stages\*\*.
 
-    * `enemies/pawn/pawn.tscn`
-    * `enemies/pawn/pawn.gd`
-* **Assets:** All art and music live inside `assets/`.
-* **Data:** Game data (troops, synergies, stages, stats, shop tables, etc.) lives in **JSON** files.
+# 
 
-## 4\. Architecture \& Conventions
+# \## 2. Tech Stack
 
-* **Composition over Inheritance:** Use the Composition pattern. Communicate between components via **signals/events** to keep nodes decoupled.
-* **State Machines:** Use State Machines to drive behavior for complex objects (e.g., units, combat flow, AI, shop/round phases).
-* **Editor-First \& Scene-Driven (Hard Rule):**
+# \* \*\*Engine:\*\* Godot 4.8
 
-  * Everything must be editable in the Godot editor and visually represented with actual scenes—do **not** build world/UI hierarchies purely in code.
-  * *Example:* Do not instantiate an entire board/grid in code. Create a scene containing the actual `MeshInstance3D` nodes.
-* **Cross-Platform Awareness:** Keep Web, Mobile, Console, and Desktop targets in mind for input, UI scaling, and performance.
+# \* \*\*Language:\*\* GDScript
 
-Single Responsibility \& No God Classes: Each script/component owns one clear concern. Orchestrators coordinate child components; they do not embed domain rules (e.g., Board should not compute chess move/capture offsets).
+# 
 
+# \## 3. Project Structure
 
+# \* Organize by \*\*major system\*\*, co-locating each object's scene and script (e.g., `enemies/pawn/pawn.tscn` + `pawn.gd`).
 
-Size \& Complexity Budgets (Soft Targets): Aim to keep scripts around \~150–200 lines (hard review trigger at \~300 lines) and functions focused on one step. If a script needs multiple unrelated ## doc sections or 3+ dictionaries of unrelated state, split it into composed child nodes/helpers.
+# \* \*\*Assets:\*\* All art and music live in `assets/`.
 
+# \* \*\*Data:\*\* Game configs (troops, stars, synergies, shop odds, stages) live in JSON (e.g., `data/`).
 
+# \* \*\*Autoloads:\*\* Keep global singletons minimal (e.g., `EventBus` for cross-system signals).
 
-Pure Rules vs. Scene State: Extract deterministic queries (movement legality, pathing, synergy math, merge checks) into small helper/service classes (RefCounted or pure functions) rather than Node3D scenes.
+# 
 
+# \## 4. Architecture \& Hard Invariants
 
+# 
 
-No Direct Autoload Coupling Inside Leaf Components: Prefer explicit wiring or signals from a parent coordinator; keep EventBus emissions in coordinator/controller scripts rather than scattered across helpers.
+# \### Hard Invariants (Never Break)
 
+# \* \*\*Editor-First Scenes:\*\* All world, board, and UI hierarchies must be authored in `.tscn` scenes—never instantiate grids or layouts purely in code.
 
+# \* \*\*Scope Lock:\*\* Only edit files required for the assigned task; report any removed/changed public APIs or compatibility shims.
 
-Explicit Occupancy Lifecycle: Separate reserved/intended occupancy from visual animation so async movement/attacks cannot desync \_units\_by\_tile.
+# \* \*\*Non-Destructive Assets:\*\* Agents may add new placeholder art/music under `assets/`, but never modify, overwrite, or delete existing assets.
 
+# \* \*\*Release-Safe Wiring:\*\* Never rely on `assert()` inside runtime getters/methods; validate required nodes once on startup with `push\_error()` + early return.
 
+# \* \*\*Occupancy Lifecycle:\*\* Separate reserved/intended tile occupancy from visual animation so async moves/attacks cannot desync state.
 
-Extracted Components Hierarchy: When extracting behavior from a god class or bloated scene, attach a Components container node (e.g., Node3D for 3D scenes, Node for generic/2D scenes) directly under the owner node, and place each extracted component as a child of Components.
+# 
 
+# \### Architecture \& Extraction
 
+# \* \*\*Composition + State Machines:\*\* Prefer composed nodes communicating via signals; use State Machines for complex entities/flows (units, combat, AI, rounds).
 
-Component Subdirectory Convention: Co-locate each extracted component’s scene and script under components/<component-name>/ (e.g., board/components/board\_highlighter/board\_highlighter.tscn + .gd, or board/components/board\_occupancy/board\_occupancy.gd).
+# \* \*\*Extracted Components:\*\* When splitting a god class or bloated scene, mount a `Components` container (`Node3D` or `Node`) under the owner and co-locate extracted components under `components/<name>/` (`.tscn`/`.gd`).
 
+# \* \*\*Pure Rules Exception:\*\* Keep stateless logic (move legality, pathing, synergy math, merge checks) in `RefCounted` helpers rather than scene nodes.
 
+# \* \*\*Size Budgets:\*\* Soft target \~150–200 lines per script (review trigger \~300); split unrelated state dictionaries or `##` sections.
 
-Pure Rules Exception: Pure, stateless logic that needs no scene tree (like chess move/capture math) can stay as a RefCounted helper class rather than a Components child node, while stateful/visual/tree-bound extractions must live under Components.
+# 
 
+# \### Coordinators \& Wiring
 
+# \* \*\*Anti-Facade:\*\* Do not wrap every child getter/setter in 1-line forwarding methods; expose component references (e.g., `occupancy`, `highlighter`) for low-level queries and keep only high-level commands on the parent.
 
-Coordinator Wiring: The parent node finds/exports references to its Components/\* children and coordinates them via signals—components should not reach up with brittle get\_parent().get\_parent() paths.
+# \* \*\*Wiring \& Lifecycle:\*\* Declare scene/component slots under `@export\_group("Scene References")` with fallback `get\_node\_or\_null(^"...")` resolution in a helper. Keep `\_ready()` declarative (fallback → validate → ordered `setup()` → connect signals → emit `\*\_ready`), and keep `EventBus` emissions in coordinators rather than leaf helpers.
 
-## 5\. Assets \& Boundaries
+# \* \*\*Cross-Platform:\*\* Account for mouse, touch, console, UI scaling, and Web/Mobile constraints.
 
-* **Scope:** Only modify files strictly required for the assigned task. Do not refactor, rename, or touch unrelated systems.
-* **Art \& Music:** Agents may generate **new** placeholder/initial art and music inside `assets/` when needed for a task, but **must never modify, overwrite, or delete existing assets**.
+# 
 
-## 6\. Agent Delivery Workflow (Zip-Based)
+# \## 5. Zip Delivery \& Verification Handoff
 
-1. Receive the project `.zip` archive from the developer.
-2. Unpack the archive and make edits directly inside the project structure.
-3. Re-pack the updated project into a `.zip` and return it.
-4. Provide a concise summary of what changed (files added/modified).
+# \* \*\*Workflow:\*\* Unpack the project `.zip`, edit in place, re-pack into a `.zip`, and return it with a concise summary of changed files and any API/shim changes.
 
-## 7\. Verification \& Testing
-
-* **Human-Verified:** The human developer handles all playtesting and in-editor verification.
-* **Required Handoff:** For every task completed, the agent must include a **Verification Checklist**—a clear, step-by-step list of criteria for the developer to test in Godot to confirm the feature or fix works as intended.
+# \* \*\*Verification:\*\* Human playtesting is required; every handoff must include a step-by-step \*\*Verification Checklist\*\* for Godot.
 
