@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="kingBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#eef3f9"/>
+      <stop offset="100%" stop-color="#b4c2d4"/>
+    </linearGradient>
+    <linearGradient id="kingGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe57f"/>
+      <stop offset="100%" stop-color="#d49b1a"/>
+    </linearGradient>
+  </defs>
+  <!-- Contact shadow -->
+  <ellipse cx="128" cy="232" rx="76" ry="12" fill="#18202c" opacity="0.3"/>
+  <!-- Royal base -->
+  <path d="M62 222 C66 202 78 192 90 186 L166 186 C178 192 190 202 194 222 Z"
+        fill="url(#kingBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="54" y="216" width="148" height="18" rx="8"
+        fill="#cfd9e6" stroke="#1e2736" stroke-width="8"/>
+  <!-- Robed torso -->
+  <path d="M84 186 C86 150 96 122 106 106 L150 106 C160 122 170 150 172 186 Z"
+        fill="url(#kingBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Crown band -->
+  <rect x="82" y="96" width="92" height="18" rx="8"
+        fill="url(#kingGold)" stroke="#1e2736" stroke-width="7"/>
+  <!-- Crown dome -->
+  <path d="M88 96 C78 72 92 52 114 60 L128 66 L142 60 C164 52 178 72 168 96 Z"
+        fill="url(#kingBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Royal cross finial -->
+  <path d="M120 20 L136 20 L136 32 L150 32 L150 46 L136 46 L136 62 L120 62 L120 46 L106 46 L106 32 L120 32 Z"
+        fill="url(#kingGold)" stroke="#1e2736" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Center emblem (healer cross accent) -->
+  <path d="M122 132 L134 132 L134 148 L148 148 L148 160 L134 160 L134 176 L122 176 L122 160 L108 160 L108 148 L122 148 Z"
+        fill="#2dd4bf" stroke="#1e2736" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Specular highlight -->
+  <line x1="100" y1="120" x2="96" y2="176" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+</svg>

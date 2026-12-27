@@ -9,6 +9,7 @@ var _action_type: StringName = &"move"
 var _attacker: BaseUnit = null
 var _target_tile: Vector2i = Vector2i.ZERO
 var _waiting_for_animation: bool = false
+var _waiting_for_choice: bool = false
 var _post_delay_remaining: float = 0.0
 var _safety_elapsed: float = 0.0
 
@@ -18,6 +19,7 @@ func enter(data: Dictionary = {}) -> void:
 	_attacker = data.get("unit", null) as BaseUnit
 	_target_tile = data.get("target_tile", Vector2i.ZERO)
 	_waiting_for_animation = true
+	_waiting_for_choice = false
 	_post_delay_remaining = 0.0
 	_safety_elapsed = 0.0
 	if ctx == null or _attacker == null or not is_instance_valid(_attacker):
@@ -27,16 +29,32 @@ func enter(data: Dictionary = {}) -> void:
 	ctx.action_runner.register_waiter(_attacker, _action_type)
 
 
+func exit() -> void:
+	_waiting_for_choice = false
+
+
 func notify_animation_done() -> void:
 	if not _waiting_for_animation:
 		return
 	_waiting_for_animation = false
+	if ctx != null and ctx.commit_action(_attacker, _action_type, _target_tile):
+		_waiting_for_choice = true
+		return
+	_post_delay_remaining = post_action_delay
+
+
+func notify_transform_choice(chosen_troop_id: String) -> void:
+	if not _waiting_for_choice:
+		return
+	_waiting_for_choice = false
 	if ctx != null:
-		ctx.commit_action(_attacker, _action_type, _target_tile)
+		ctx.complete_transform_choice(_attacker, _target_tile, chosen_troop_id)
 	_post_delay_remaining = post_action_delay
 
 
 func update(delta: float) -> void:
+	if _waiting_for_choice:
+		return
 	if _waiting_for_animation:
 		_safety_elapsed += delta
 		if _safety_elapsed >= timeout_seconds:

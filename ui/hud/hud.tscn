@@ -3,6 +3,8 @@
 [ext_resource type="Script" uid="uid://kfwad8vysoic" path="res://ui/hud/hud.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://be3sk7hbsp82f" path="res://ui/turn_queue/turn_queue_strip.tscn" id="2_e0nub"]
 [ext_resource type="PackedScene" uid="uid://b2whk4efbri48" path="res://ui/debug_panel/debug_panel.tscn" id="3_w75iv"]
+[ext_resource type="PackedScene" path="res://ui/transform_choice_dialog/transform_choice_dialog.tscn" id="4_tcdlg"]
+[ext_resource type="PackedScene" path="res://ui/action_panel/action_panel.tscn" id="5_actpnl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
 bg_color = Color(0.07, 0.09, 0.14, 0.9)
@@ -28,7 +30,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "synergy_badges_root", "turn_queue_strip")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "ability_button", "synergy_badges_root", "turn_queue_strip", "transform_choice_dialog", "action_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -47,8 +49,11 @@ speed_8x_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyR
 stage_label = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel")
 fight_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton")
 pass_turn_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton")
+ability_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/AbilityButton")
 synergy_badges_root = NodePath("VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges")
 turn_queue_strip = NodePath("VBoxContainer/TurnQueueStrip")
+transform_choice_dialog = NodePath("TransformChoiceDialog")
+action_panel = NodePath("TacticalActionPanel")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=906015558]
 layout_mode = 1
@@ -95,6 +100,13 @@ text = "Stage 1/3: Beginner Skirmish [REGULAR]"
 [node name="Control" type="Control" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=940047501]
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="AbilityButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow"]
+visible = false
+custom_minimum_size = Vector2(108, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Ability"
 
 [node name="PassTurnButton" type="Button" parent="VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow" unique_id=238189673]
 visible = false
@@ -178,7 +190,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge0" unique_id=1074213699]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Vanguard 0/2"
+text = "Kingdom 0/2"
 
 [node name="Badge1" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=1599983470]
 layout_mode = 2
@@ -187,7 +199,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge1" unique_id=1831102127]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Royal 0/2"
+text = "Vanguard 0/2"
 
 [node name="Badge2" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=21352659]
 layout_mode = 2
@@ -196,7 +208,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge2" unique_id=1900066710]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Mobile 0/2"
+text = "Skirmisher 0/2"
 
 [node name="Badge3" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges" unique_id=1022076259]
 layout_mode = 2
@@ -205,7 +217,43 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
 [node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge3" unique_id=1242472376]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-text = "Fortress 0/2"
+text = "Disrupter 0/2"
+
+[node name="Badge4" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge4"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Guardian 0/2"
+
+[node name="Badge5" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge5"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Enchanter 0/2"
+
+[node name="Badge6" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge6"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Executioner 0/2"
+
+[node name="Badge7" type="PanelContainer" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges/Badge7"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "Royal 0/2"
 
 [node name="Space" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=403683380]
 layout_mode = 2
@@ -244,3 +292,12 @@ offset_bottom = 84.0
 grow_horizontal = 2
 grow_vertical = 2
 enabled = true
+
+[node name="TacticalActionPanel" parent="." instance=ExtResource("5_actpnl")]
+visible = false
+layout_mode = 1
+
+[node name="TransformChoiceDialog" parent="." instance=ExtResource("4_tcdlg")]
+visible = false
+layout_mode = 1
+

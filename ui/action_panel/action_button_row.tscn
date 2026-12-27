@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/action_panel/action_button_row.gd" id="1_row"]
+[ext_resource type="Theme" path="res://ui/action_panel/tactical_action_theme.tres" id="2_theme"]
+
+[node name="ActionButtonRow" type="Button" node_paths=PackedStringArray("badge_panel", "badge_label", "title_label", "subtitle_label")]
+custom_minimum_size = Vector2(216, 38)
+focus_mode = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"TacticalActionButton"
+script = ExtResource("1_row")
+badge_panel = NodePath("Content/Badge")
+badge_label = NodePath("Content/Badge/BadgeLabel")
+title_label = NodePath("Content/TextStack/TitleLabel")
+subtitle_label = NodePath("Content/TextStack/SubtitleLabel")
+
+[node name="Content" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -10.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Badge" type="PanelContainer" parent="Content"]
+custom_minimum_size = Vector2(24, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"TacticalKeycap"
+
+[node name="BadgeLabel" type="Label" parent="Content/Badge"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TacticalShortcutLabel"
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TextStack" type="VBoxContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="TitleLabel" type="Label" parent="Content/TextStack"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TacticalTitleLabel"
+text = "MOVE"
+
+[node name="SubtitleLabel" type="Label" parent="Content/TextStack"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TacticalMutedLabel"
+text = "READY"

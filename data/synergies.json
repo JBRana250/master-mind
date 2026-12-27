@@ -1,24 +1,13 @@
 {
 	"synergies": [
 		{
-			"id": "vanguard",
-			"name": "Vanguard",
-			"thresholds": [
-				{
-					"count": 2,
-					"effects": [
-						{
-							"stat": "hp",
-							"op": "multiply",
-							"value": 1.2
-						}
-					]
-				}
-			]
-		},
-		{
-			"id": "royal",
-			"name": "Royal",
+			"id": "kingdom",
+			"name": "Kingdom",
+			"scope": "all_living_allies",
+			"cross_faction": true,
+			"min_def": 1,
+			"min_def_ratio": 0.25,
+			"description": "Glass-cannon chess identity: +ATK and -DEF for all living allies (DEF clamped above 0).",
 			"thresholds": [
 				{
 					"count": 2,
@@ -27,20 +16,87 @@
 							"stat": "attack",
 							"op": "multiply",
 							"value": 1.2
+						},
+						{
+							"stat": "defense",
+							"op": "multiply",
+							"value": 0.85
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "attack",
+							"op": "multiply",
+							"value": 1.45
+						},
+						{
+							"stat": "defense",
+							"op": "multiply",
+							"value": 0.7
+						}
+					]
+				},
+				{
+					"count": 6,
+					"effects": [
+						{
+							"stat": "attack",
+							"op": "multiply",
+							"value": 1.8
+						},
+						{
+							"stat": "defense",
+							"op": "multiply",
+							"value": 0.55
 						}
 					]
 				}
 			]
 		},
 		{
-			"id": "mobile",
-			"name": "Mobile",
+			"id": "vanguard",
+			"name": "Vanguard",
+			"scope": "frontline",
+			"description": "Opening Shield, tempo, and anti-burst protection for frontline units.",
 			"thresholds": [
 				{
 					"count": 2,
 					"effects": [
 						{
-							"stat": "agility",
+							"stat": "opening_shield",
+							"op": "add",
+							"value": 2
+						},
+						{
+							"stat": "damage_reduction",
+							"op": "add",
+							"value": 0.1
+						},
+						{
+							"stat": "tempo_nudge",
+							"op": "add",
+							"value": 1
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "opening_shield",
+							"op": "add",
+							"value": 4
+						},
+						{
+							"stat": "damage_reduction",
+							"op": "add",
+							"value": 0.2
+						},
+						{
+							"stat": "tempo_nudge",
 							"op": "add",
 							"value": 2
 						}
@@ -49,16 +105,253 @@
 			]
 		},
 		{
-			"id": "fortress",
-			"name": "Fortress",
+			"id": "skirmisher",
+			"name": "Skirmisher",
+			"scope": "tagged",
+			"description": "Bonus damage after moving or on first strike, plus flank/multi-target payoff.",
 			"thresholds": [
 				{
 					"count": 2,
 					"effects": [
 						{
-							"stat": "hp",
+							"stat": "post_move_bonus",
+							"op": "add",
+							"value": 0.2
+						},
+						{
+							"stat": "multi_target_bonus",
+							"op": "add",
+							"value": 0.15
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "post_move_bonus",
+							"op": "add",
+							"value": 0.4
+						},
+						{
+							"stat": "multi_target_bonus",
+							"op": "add",
+							"value": 0.3
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "disrupter",
+			"name": "Disrupter",
+			"scope": "tagged",
+			"description": "Bonus damage vs. debuffed/pinned enemies and stronger AGI/control debuffs.",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "vs_debuffed_bonus",
+							"op": "add",
+							"value": 0.2
+						},
+						{
+							"stat": "agi_debuff_bonus",
 							"op": "add",
 							"value": 1
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "vs_debuffed_bonus",
+							"op": "add",
+							"value": 0.4
+						},
+						{
+							"stat": "agi_debuff_bonus",
+							"op": "add",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "guardian",
+			"name": "Guardian",
+			"scope": "all_living_allies",
+			"description": "Opening Shield and stronger Shield absorption/damage reduction.",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "opening_shield",
+							"op": "add",
+							"value": 2
+						},
+						{
+							"stat": "shield_strength",
+							"op": "add",
+							"value": 0.25
+						},
+						{
+							"stat": "damage_reduction",
+							"op": "add",
+							"value": 0.08
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "opening_shield",
+							"op": "add",
+							"value": 5
+						},
+						{
+							"stat": "shield_strength",
+							"op": "add",
+							"value": 0.5
+						},
+						{
+							"stat": "damage_reduction",
+							"op": "add",
+							"value": 0.16
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "enchanter",
+			"name": "Enchanter",
+			"scope": "all_living_allies",
+			"description": "Bonus healing/buff strength and minor tempo nudge on buffed targets.",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "heal_bonus",
+							"op": "add",
+							"value": 0.25
+						},
+						{
+							"stat": "buff_strength",
+							"op": "add",
+							"value": 0.2
+						},
+						{
+							"stat": "buff_tempo_nudge",
+							"op": "add",
+							"value": 1
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "heal_bonus",
+							"op": "add",
+							"value": 0.5
+						},
+						{
+							"stat": "buff_strength",
+							"op": "add",
+							"value": 0.4
+						},
+						{
+							"stat": "buff_tempo_nudge",
+							"op": "add",
+							"value": 2
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "executioner",
+			"name": "Executioner",
+			"scope": "tagged",
+			"description": "Bonus damage vs. low-HP enemies and cooldown refund/tempo on takedown.",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "execute_bonus",
+							"op": "add",
+							"value": 0.25
+						},
+						{
+							"stat": "execute_hp_ratio",
+							"op": "add",
+							"value": 0.4
+						},
+						{
+							"stat": "takedown_cd_refund",
+							"op": "add",
+							"value": 1
+						}
+					]
+				},
+				{
+					"count": 4,
+					"effects": [
+						{
+							"stat": "execute_bonus",
+							"op": "add",
+							"value": 0.5
+						},
+						{
+							"stat": "execute_hp_ratio",
+							"op": "add",
+							"value": 0.5
+						},
+						{
+							"stat": "takedown_cd_refund",
+							"op": "add",
+							"value": 2
+						},
+						{
+							"stat": "takedown_tempo_nudge",
+							"op": "add",
+							"value": 1
+						}
+					]
+				}
+			]
+		},
+		{
+			"id": "royal",
+			"name": "Royal",
+			"scope": "all_living_allies",
+			"description": "Court synergy bonus when both King and Queen are fielded.",
+			"thresholds": [
+				{
+					"count": 2,
+					"effects": [
+						{
+							"stat": "attack",
+							"op": "multiply",
+							"value": 1.15
+						},
+						{
+							"stat": "agility",
+							"op": "add",
+							"value": 1
+						},
+						{
+							"stat": "heal_bonus",
+							"op": "add",
+							"value": 0.1
 						}
 					]
 				}

@@ -1,7 +1,7 @@
 class_name InitiativeQueue
 extends RefCounted
-## Pure Agility-based turn/initiative queue for combat.
-## Holds no scene-tree references; sorts alive units deterministically by effective Agility.
+## Pure Agility-based turn queue owning round state and turn cycling.
+## Delegates surge/delay shifts, sorting, pruning, and preview math to InitiativeQueueOps.
 
 var _round_queue: Array[BaseUnit] = []
 var _all_participants: Array[BaseUnit] = []
@@ -12,7 +12,7 @@ var _turn_number: int = 0
 func setup(participants: Array[BaseUnit]) -> void:
 	_all_participants.clear()
 	for unit in participants:
-		if _is_alive_unit(unit) and not (unit in _all_participants):
+		if InitiativeQueueOps.is_alive_unit(unit) and not (unit in _all_participants):
 			_all_participants.append(unit)
 	_round_queue.clear()
 	_round_number = 0
@@ -36,7 +36,7 @@ func get_turn_number() -> int:
 
 
 func is_empty() -> bool:
-	_prune_invalid(_all_participants)
+	InitiativeQueueOps.prune_invalid(_all_participants)
 	return _all_participants.is_empty()
 
 
@@ -48,23 +48,60 @@ func remove_unit(unit: BaseUnit) -> void:
 
 
 func refresh_order() -> void:
-	_prune_invalid(_all_participants)
-	_prune_invalid(_round_queue)
-	_round_queue.sort_custom(_compare_units)
+	_prune_all()
+	_round_queue.sort_custom(InitiativeQueueOps.compare_units)
+
+
+func add_unit(unit: BaseUnit, insert_at_front: bool = false) -> void:
+	if not InitiativeQueueOps.is_alive_unit(unit):
+		return
+	if not (unit in _all_participants):
+		_all_participants.append(unit)
+	if not (unit in _round_queue):
+		if insert_at_front:
+			_round_queue.push_front(unit)
+		else:
+			_round_queue.append(unit)
+			_round_queue.sort_custom(InitiativeQueueOps.compare_units)
+
+
+func replace_unit(old_unit: BaseUnit, new_unit: BaseUnit) -> void:
+	if old_unit == null or not InitiativeQueueOps.is_alive_unit(new_unit):
+		return
+	var p_idx := _all_participants.find(old_unit)
+	if p_idx != -1:
+		_all_participants[p_idx] = new_unit
+	elif not (new_unit in _all_participants):
+		_all_participants.append(new_unit)
+	var q_idx := _round_queue.find(old_unit)
+	if q_idx != -1:
+		_round_queue[q_idx] = new_unit
+
+
+func apply_queue_surge(team: int, advance_amount: int, exclude_units: Array = []) -> Array[BaseUnit]:
+	_prune_all()
+	_refill_round_if_empty()
+	return InitiativeQueueOps.apply_surge(_round_queue, team, advance_amount, exclude_units)
+
+
+func apply_queue_delay(team: int, delay_amount: int, exclude_units: Array = []) -> Array[BaseUnit]:
+	_prune_all()
+	return InitiativeQueueOps.apply_delay(_round_queue, team, delay_amount, exclude_units)
+
+
+func advance_unit(unit: BaseUnit, advance_amount: int) -> bool:
+	InitiativeQueueOps.prune_invalid(_round_queue)
+	return InitiativeQueueOps.advance_unit(_round_queue, unit, advance_amount)
 
 
 func peek_next() -> BaseUnit:
-	_prune_invalid(_all_participants)
-	_prune_invalid(_round_queue)
+	_prune_all()
 	_refill_round_if_empty()
-	if _round_queue.is_empty():
-		return null
-	return _round_queue[0]
+	return null if _round_queue.is_empty() else _round_queue[0]
 
 
 func pop_next() -> BaseUnit:
-	_prune_invalid(_all_participants)
-	_prune_invalid(_round_queue)
+	_prune_all()
 	_refill_round_if_empty()
 	if _round_queue.is_empty():
 		return null
@@ -74,79 +111,21 @@ func pop_next() -> BaseUnit:
 
 
 func get_upcoming(max_count: int = 8) -> Array[BaseUnit]:
-	var preview: Array[BaseUnit] = []
-	_prune_invalid(_all_participants)
-	_prune_invalid(_round_queue)
-	if _all_participants.is_empty() or max_count <= 0:
-		return preview
+	_prune_all()
+	return InitiativeQueueOps.build_upcoming(_round_queue, _all_participants, max_count)
 
-	for unit in _round_queue:
-		if preview.size() >= max_count:
-			return preview
-		preview.append(unit)
 
-	# Fill remaining slots from simulated upcoming rounds so the queue strip stays informative.
-	var safety := 0
-	while preview.size() < max_count and safety < 4:
-		var next_round := _all_participants.duplicate()
-		next_round.sort_custom(_compare_units)
-		if next_round.is_empty():
-			break
-		for unit in next_round:
-			if preview.size() >= max_count:
-				return preview
-			preview.append(unit)
-		safety += 1
-	return preview
+func _prune_all() -> void:
+	InitiativeQueueOps.prune_invalid(_all_participants)
+	InitiativeQueueOps.prune_invalid(_round_queue)
 
 
 func _refill_round_if_empty() -> void:
 	if not _round_queue.is_empty():
 		return
-	_prune_invalid(_all_participants)
+	InitiativeQueueOps.prune_invalid(_all_participants)
 	if _all_participants.is_empty():
 		return
 	_round_queue = _all_participants.duplicate()
-	_round_queue.sort_custom(_compare_units)
+	_round_queue.sort_custom(InitiativeQueueOps.compare_units)
 	_round_number += 1
-
-
-func _prune_invalid(list: Array[BaseUnit]) -> void:
-	var idx := list.size() - 1
-	while idx >= 0:
-		if not _is_alive_unit(list[idx]):
-			list.remove_at(idx)
-		idx -= 1
-
-
-static func _is_alive_unit(unit: BaseUnit) -> bool:
-	if unit == null or not is_instance_valid(unit):
-		return false
-	if unit.stats_component == null:
-		return false
-	return unit.stats_component.is_alive()
-
-
-static func _compare_units(a: BaseUnit, b: BaseUnit) -> bool:
-	var agi_a := _get_agility(a)
-	var agi_b := _get_agility(b)
-	if agi_a != agi_b:
-		return agi_a > agi_b
-	# Tie-break 1: player units act before enemies at identical Agility.
-	if a.is_player() != b.is_player():
-		return a.is_player()
-	# Tie-break 2: higher star tier acts first.
-	if a.star != b.star:
-		return a.star > b.star
-	# Tie-break 3: deterministic grid coordinate order.
-	if a.grid_pos.y != b.grid_pos.y:
-		return a.grid_pos.y < b.grid_pos.y
-	if a.grid_pos.x != b.grid_pos.x:
-		return a.grid_pos.x < b.grid_pos.x
-	return String(a.name) < String(b.name)
-
-
-static func _get_agility(unit: BaseUnit) -> int:
-	if unit == null or not is_instance_valid(unit) or unit.stats_component == null:
-		return 0
-	return unit.stats_component.agility

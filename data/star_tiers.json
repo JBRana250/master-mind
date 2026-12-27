@@ -4,8 +4,9 @@
 		{
 			"star": 1,
 			"multipliers": {
-				"hp": 1,
-				"attack": 1,
+				"hp": 1.0,
+				"attack": 1.0,
+				"defense": 1.0,
 				"agility": 1.0
 			}
 		},
@@ -14,14 +15,16 @@
 			"multipliers": {
 				"hp": 1.5,
 				"attack": 1.5,
+				"defense": 1.25,
 				"agility": 1.0
 			}
 		},
 		{
 			"star": 3,
 			"multipliers": {
-				"hp": 2,
-				"attack": 2,
+				"hp": 2.0,
+				"attack": 2.0,
+				"defense": 1.5,
 				"agility": 1.0
 			}
 		}

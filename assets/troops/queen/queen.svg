@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="queenBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="55%" stop-color="#f3eef9"/>
+      <stop offset="100%" stop-color="#b9b2cf"/>
+    </linearGradient>
+    <linearGradient id="queenGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffe57f"/>
+      <stop offset="100%" stop-color="#d49b1a"/>
+    </linearGradient>
+  </defs>
+  <!-- Contact shadow -->
+  <ellipse cx="128" cy="232" rx="76" ry="12" fill="#18202c" opacity="0.3"/>
+  <!-- Royal base -->
+  <path d="M62 222 C66 202 78 192 90 186 L166 186 C178 192 190 202 194 222 Z"
+        fill="url(#queenBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <rect x="54" y="216" width="148" height="18" rx="8"
+        fill="#d6cee6" stroke="#1e2736" stroke-width="8"/>
+  <!-- Elegant tapered torso -->
+  <path d="M84 186 C90 148 98 122 108 106 L148 106 C158 122 166 148 172 186 Z"
+        fill="url(#queenBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Crown collar -->
+  <rect x="86" y="96" width="84" height="18" rx="8"
+        fill="url(#queenGold)" stroke="#1e2736" stroke-width="7"/>
+  <!-- Five-point coronet -->
+  <path d="M88 96 L68 56 L102 78 L112 42 L128 74 L144 42 L154 78 L188 56 L168 96 Z"
+        fill="url(#queenBody)" stroke="#1e2736" stroke-width="8" stroke-linejoin="round"/>
+  <!-- Crown jewels -->
+  <circle cx="68" cy="52" r="9" fill="url(#queenGold)" stroke="#1e2736" stroke-width="5"/>
+  <circle cx="112" cy="38" r="9" fill="url(#queenGold)" stroke="#1e2736" stroke-width="5"/>
+  <circle cx="128" cy="28" r="10" fill="#a855f7" stroke="#1e2736" stroke-width="5"/>
+  <circle cx="144" cy="38" r="9" fill="url(#queenGold)" stroke="#1e2736" stroke-width="5"/>
+  <circle cx="188" cy="52" r="9" fill="url(#queenGold)" stroke="#1e2736" stroke-width="5"/>
+  <!-- Waist sash gem -->
+  <polygon points="128,128 144,152 128,176 112,152" fill="#a855f7" stroke="#1e2736" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Specular highlight -->
+  <line x1="100" y1="120" x2="96" y2="176" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.75"/>
+</svg>

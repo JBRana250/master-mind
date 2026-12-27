@@ -19,8 +19,16 @@ func emit_damage_dealt(attacker: BaseUnit, defender: BaseUnit, amount: int, rema
 	EventBus.damage_dealt.emit(attacker, defender, amount, remaining_hp)
 
 
-func emit_unit_defeated(unit: BaseUnit, tile: Vector2i) -> void:
-	EventBus.unit_defeated.emit(unit, tile)
+func emit_unit_healed(healer: BaseUnit, target: BaseUnit, amount: int, remaining_hp: int) -> void:
+	EventBus.unit_healed.emit(healer, target, amount, remaining_hp)
+
+
+func emit_unit_defeated(unit: BaseUnit, tile: Vector2i, killer: BaseUnit = null, is_summon: bool = false) -> void:
+	EventBus.unit_defeated.emit(unit, tile, killer, is_summon)
+
+
+func emit_ability_triggered(caster: BaseUnit, ability_id: String, target: BaseUnit = null, details: Dictionary = {}) -> void:
+	EventBus.ability_triggered.emit(caster, ability_id, target, details)
 
 
 func emit_combat_ended(player_won: bool) -> void:

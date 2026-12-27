@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/action_panel/action_panel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://ui/action_panel/tactical_action_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://ui/action_panel/unit_info_badge.tscn" id="3_badge"]
+[ext_resource type="PackedScene" path="res://ui/action_panel/action_button_row.tscn" id="4_row"]
+
+[node name="TacticalActionPanel" type="Control" node_paths=PackedStringArray("unit_badge", "header_label", "prompt_label", "move_row", "attack_row", "active_row", "pass_row")]
+visible = false
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -504.0
+offset_top = -252.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_panel")
+unit_badge = NodePath("Cluster/UnitInfoBadge")
+header_label = NodePath("Cluster/ActionStackPanel/Content/HeaderLabel")
+prompt_label = NodePath("Cluster/ActionStackPanel/Content/PromptLabel")
+move_row = NodePath("Cluster/ActionStackPanel/Content/Actions/MoveRow")
+attack_row = NodePath("Cluster/ActionStackPanel/Content/Actions/AttackRow")
+active_row = NodePath("Cluster/ActionStackPanel/Content/Actions/ActiveRow")
+pass_row = NodePath("Cluster/ActionStackPanel/Content/Actions/PassRow")
+
+[node name="Cluster" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -486.0
+offset_top = -234.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="UnitInfoBadge" parent="Cluster" instance=ExtResource("3_badge")]
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="ActionStackPanel" type="PanelContainer" parent="Cluster"]
+custom_minimum_size = Vector2(246, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"TacticalActionPanelBox"
+
+[node name="Content" type="VBoxContainer" parent="Cluster/ActionStackPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeaderLabel" type="Label" parent="Cluster/ActionStackPanel/Content"]
+layout_mode = 2
+theme_type_variation = &"TacticalHeaderLabel"
+text = "TACTICAL ACTION · TURN 1"
+
+[node name="PromptLabel" type="Label" parent="Cluster/ActionStackPanel/Content"]
+layout_mode = 2
+theme_type_variation = &"TacticalMutedLabel"
+text = "Select an action for Unit."
+
+[node name="Actions" type="VBoxContainer" parent="Cluster/ActionStackPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="MoveRow" parent="Cluster/ActionStackPanel/Content/Actions" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="AttackRow" parent="Cluster/ActionStackPanel/Content/Actions" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="ActiveRow" parent="Cluster/ActionStackPanel/Content/Actions" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="PassRow" parent="Cluster/ActionStackPanel/Content/Actions" instance=ExtResource("4_row")]
+layout_mode = 2

@@ -10,6 +10,8 @@ enum HighlightState {
 	LEGAL_MOVE,
 	CAPTURE,
 	SELECTED,
+	ALLY_HEAL,
+	ABILITY,
 }
 
 const LIGHT_TILE_COLOR := Color(0.90, 0.86, 0.78, 1.0)
@@ -20,6 +22,8 @@ const STATE_COLORS: Dictionary = {
 	HighlightState.LEGAL_MOVE: Color(0.16, 0.84, 0.44, 0.54),
 	HighlightState.CAPTURE: Color(0.94, 0.22, 0.26, 0.62),
 	HighlightState.SELECTED: Color(0.98, 0.78, 0.16, 0.62),
+	HighlightState.ALLY_HEAL: Color(0.18, 0.88, 0.72, 0.58),
+	HighlightState.ABILITY: Color(0.72, 0.40, 0.96, 0.58),
 }
 
 const HOVER_BORDER_COLOR := Color(1.0, 0.98, 0.86, 0.95)

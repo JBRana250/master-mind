@@ -1,13 +1,12 @@
 class_name CombatPhaseCoordinator
 extends Node
 ## Thin coordinator bridging RoundStateMachine, Shop, CombatController,
-## SynergyTracker, StageManager, HUD, and TurnQueueStrip.
-## Drives Prep -> Combat -> Victory/Defeat -> NextStage -> Prep flow.
+## SynergyTracker, StageManager, and HUD across Prep -> Combat -> Victory/Defeat -> NextStage.
+## Wiring/validation lives in CombatPhaseWiring.
 
 @export_group("Scene References")
 @export var round_state_machine: RoundStateMachine
 
-# Cross-system references, injected by Main through setup().
 var board: Board
 var shop: Shop
 var shop_coordinator: ShopPhaseCoordinator
@@ -38,37 +37,67 @@ func setup(
 	synergy_tracker = target_synergy_tracker
 	stage_manager = target_stage_manager
 	hud = target_hud
-	_resolve_fallback_nodes()
-	if not _validate_wiring():
+	CombatPhaseWiring.resolve_fallbacks(self)
+	if not CombatPhaseWiring.validate(self):
 		return
-	_connect_signals()
+	CombatPhaseWiring.bind_signal_map(_event_bus_pairs(), true)
+	CombatPhaseWiring.connect_signals(self, {
+		"synergies_updated": _on_synergies_updated, "stage_changed": _on_stage_changed,
+		"fight_pressed": _on_fight_pressed, "pass_turn_pressed": _on_pass_turn_pressed,
+		"ability_pressed": _on_ability_pressed, "auto_play_toggled": _on_auto_play_toggled,
+		"transform_requested": _on_transform_choice_requested, "transform_selected": _on_transform_choice_selected,
+		"action_mode_changed": _on_action_mode_changed, "combat_state_changed": _on_combat_state_changed,
+		"action_move": _on_action_move, "action_attack": _on_action_attack,
+		"action_active": _on_ability_pressed, "action_pass": _on_pass_turn_pressed,
+	})
 	synergy_tracker.setup(board)
 	stage_manager.setup(board)
 	round_state_machine.setup(self)
 	_initialized = true
 
+func _exit_tree() -> void:
+	CombatPhaseWiring.bind_signal_map(_event_bus_pairs(), false)
+
+func _event_bus_pairs() -> Array:
+	return [
+		[EventBus.turn_started, _on_turn_started],
+		[EventBus.combat_ended, _on_combat_ended],
+		[EventBus.combat_queue_updated, _on_combat_queue_updated],
+	]
+
+func _unhandled_input(event: InputEvent) -> void:
+	if CombatPhaseActions.handle_unhandled_input(self, event): get_viewport().set_input_as_handled()
 
 func _on_fight_pressed() -> void:
 	match round_state_machine.current_state_name:
-		&"Prep":
-			round_state_machine.transition_to(&"Combat")
-		&"Victory":
-			round_state_machine.transition_to(&"NextStage", {"player_won": true})
-		&"Defeat":
-			round_state_machine.transition_to(&"NextStage", {"player_won": false})
+		&"Prep": round_state_machine.transition_to(&"Combat")
+		&"Victory": round_state_machine.transition_to(&"NextStage", {"player_won": true})
+		&"Defeat": round_state_machine.transition_to(&"NextStage", {"player_won": false})
 
 func _on_pass_turn_pressed() -> void:
-	if round_state_machine.current_state_name == &"Combat":
-		combat_controller.pass_active_turn()
+	if round_state_machine.current_state_name == &"Combat": combat_controller.pass_active_turn()
 
-
-func _exit_tree() -> void:
-	_disconnect_signals()
-
+func _on_ability_pressed() -> void:
+	if round_state_machine.current_state_name == &"Combat": combat_controller.toggle_active_ability_targeting()
 
 func _on_auto_play_toggled(enabled: bool) -> void:
 	if combat_controller != null:
 		combat_controller.session.auto_play_enabled = enabled
+		if enabled:
+			if hud != null: hud.hide_transform_choice()
+			combat_controller.resolve_transform_choice("")
+
+func _on_action_move() -> void:
+	if round_state_machine.current_state_name == &"Combat": combat_controller.set_action_mode(&"move")
+func _on_action_attack() -> void:
+	if round_state_machine.current_state_name == &"Combat": combat_controller.set_action_mode(&"attack")
+func _on_action_mode_changed(_mode: StringName) -> void: CombatPhaseActions.refresh_mode_panel(self)
+func _on_combat_state_changed(_prev: StringName, current: StringName) -> void: CombatPhaseActions.sync_state_panel(self, current)
+func _on_combat_queue_updated(_up: Array, active: Node, _r: int, turn_num: int) -> void: CombatPhaseActions.refresh_on_queue_update(self, active, turn_num)
+func _on_transform_choice_requested(ab_name: String, unit_label: String, choices: Array[String]) -> void:
+	if hud != null: hud.show_transform_choice(ab_name, unit_label, choices)
+func _on_transform_choice_selected(troop_id: String) -> void:
+	if combat_controller != null: combat_controller.resolve_transform_choice(troop_id)
 
 
 func _on_enter_prep() -> void:
@@ -78,49 +107,29 @@ func _on_enter_prep() -> void:
 		shop_coordinator.set_phase_locked(false)
 	board.highlighter.set_deployment_visible(true)
 	_set_phase(EventBus.Phase.SHOP, "Preparation")
-
-	if hud == null:
-		return
-	if hud.turn_queue_strip != null:
-		hud.turn_queue_strip.clear_queue()
-	hud.set_synergies(synergy_tracker.get_snapshot())
-	hud.set_stage_info(
-		stage_manager.get_current_stage(),
-		stage_manager.get_current_index(),
-		stage_manager.get_stage_count()
-	)
-	hud.set_combat_ui_state("PREP", false)
-	#hud.set_counts(board.occupancy.get_player_units().size(), _get_bench_count(), _get_bench_cap())
-	if _pending_prep_status and _initialized:
+	var show_status := _pending_prep_status and _initialized
+	if show_status:
 		_pending_prep_status = false
-		var stage_def := stage_manager.get_current_stage()
-		shop.set_status("Prep phase — next up: %s [%s]." % [
-			str(stage_def.get("name", "")),
-			str(stage_def.get("type", "regular")).to_upper(),
-		])
+	CombatPhaseWiring.sync_prep_hud(self, show_status)
 
 
 func _on_enter_combat() -> bool:
 	var stage_def := stage_manager.get_current_stage()
 	if stage_def.is_empty():
 		return false
-
 	_player_snapshot = RosterSnapshot.capture_player_units(board)
 	if _player_snapshot.is_empty():
 		return false
-
 	synergy_tracker.set_locked(true)
 	synergy_tracker.recompute(true)
 	if shop_coordinator != null:
 		shop_coordinator.set_phase_locked(true)
 	board.selection_controller.set_tile_interceptor(combat_controller.handle_tile_activation)
-
 	if not combat_controller.start_combat(stage_def):
 		synergy_tracker.set_locked(false)
 		if shop_coordinator != null:
 			shop_coordinator.set_phase_locked(false)
 		return false
-
 	_set_phase(EventBus.Phase.COMBAT, "Combat")
 	if hud != null:
 		hud.set_combat_ui_state("COMBAT", false)
@@ -128,33 +137,26 @@ func _on_enter_combat() -> bool:
 
 
 func _on_enter_victory(reward_gold: int) -> void:
-	if reward_gold > 0 and shop != null and shop.economy != null:
-		shop.economy.add_gold(reward_gold)
-
+	if reward_gold > 0 and shop != null and shop.economy != null: shop.economy.add_gold(reward_gold)
 	var stage_def := stage_manager.get_current_stage()
-	var stage_id := str(stage_def.get("id", ""))
-	var stage_type := str(stage_def.get("type", "regular"))
-	EventBus.stage_cleared.emit(stage_id, stage_type, reward_gold)
-
+	EventBus.stage_cleared.emit(str(stage_def.get("id", "")), str(stage_def.get("type", "regular")), reward_gold)
 	_set_phase(EventBus.Phase.RESULT, "Victory")
-	if hud == null:
-		return
-	if stage_manager.has_next_stage():
-		hud.set_combat_ui_state("VICTORY", false, "Next Stage")
-	else:
-		hud.set_combat_ui_state("VICTORY", false, "New Run")
-
+	if hud != null:
+		hud.hide_tactical_action_panel()
+		hud.set_combat_ui_state("VICTORY", false, "Next Stage" if stage_manager.has_next_stage() else "New Run")
 
 func _on_enter_defeat() -> void:
 	_set_phase(EventBus.Phase.RESULT, "Defeat")
 	if hud != null:
+		hud.hide_tactical_action_panel()
 		hud.set_combat_ui_state("DEFEAT", false, "Retry Stage")
 
-
 func _on_enter_next_stage(player_won: bool) -> void:
+	if hud != null:
+		hud.hide_transform_choice()
+		hud.hide_tactical_action_panel()
 	board.deselect_current()
 	combat_controller.end_and_reset()
-	# Surviving enemies may stand on the squad's start tiles; remove them first.
 	stage_manager.clear_enemies()
 	RosterSnapshot.restore_player_units(board, _player_snapshot)
 	if player_won:
@@ -170,88 +172,29 @@ func _on_enter_next_stage(player_won: bool) -> void:
 func _on_turn_started(unit: Node, _turn_number: int) -> void:
 	if hud != null and round_state_machine.current_state_name == &"Combat":
 		var base_unit := unit as BaseUnit
-		hud.set_combat_ui_state("COMBAT", base_unit != null and base_unit.is_player())
-
+		var is_p := base_unit != null and base_unit.is_player()
+		hud.set_combat_ui_state("COMBAT", is_p)
+		hud.set_active_ability_ui(combat_controller.get_active_ability_info() if is_p else {})
 
 func _on_combat_ended(player_won: bool) -> void:
 	if round_state_machine.current_state_name != &"Combat":
 		return
 	if player_won:
-		var reward := combat_controller.session.reward_gold if combat_controller != null else 0
-		round_state_machine.transition_to(&"Victory", {"reward_gold": reward})
+		round_state_machine.transition_to(&"Victory", {"reward_gold": combat_controller.session.reward_gold if combat_controller != null else 0})
 	else:
 		round_state_machine.transition_to(&"Defeat")
 
-
 func _on_synergies_updated(snapshot: Array[Dictionary]) -> void:
-	if hud != null:
-		hud.set_synergies(snapshot)
+	if hud != null: hud.set_synergies(snapshot)
 	EventBus.synergies_updated.emit(snapshot)
 
-
 func _on_stage_changed(stage_def: Dictionary, stage_index: int, total_stages: int) -> void:
-	if hud != null:
-		hud.set_stage_info(stage_def, stage_index, total_stages)
+	if hud != null: hud.set_stage_info(stage_def, stage_index, total_stages)
 	EventBus.stage_changed.emit(str(stage_def.get("id", "")), str(stage_def.get("type", "regular")))
-
 
 func _set_phase(next_phase: EventBus.Phase, label: String) -> void:
 	var prev := _phase
 	_phase = next_phase
-	if hud != null:
-		hud.set_phase_text(label)
-	if not _initialized or prev == _phase:
-		return
-	EventBus.phase_changed.emit(prev, _phase)
-
-
-func _connect_signals() -> void:
-	if not EventBus.turn_started.is_connected(_on_turn_started):
-		EventBus.turn_started.connect(_on_turn_started)
-	if not EventBus.combat_ended.is_connected(_on_combat_ended):
-		EventBus.combat_ended.connect(_on_combat_ended)
-	if not synergy_tracker.synergies_updated.is_connected(_on_synergies_updated):
-		synergy_tracker.synergies_updated.connect(_on_synergies_updated)
-	if not stage_manager.stage_changed.is_connected(_on_stage_changed):
-		stage_manager.stage_changed.connect(_on_stage_changed)
-	if hud != null:
-		if not hud.fight_pressed.is_connected(_on_fight_pressed):
-			hud.fight_pressed.connect(_on_fight_pressed)
-		if not hud.pass_turn_pressed.is_connected(_on_pass_turn_pressed):
-			hud.pass_turn_pressed.connect(_on_pass_turn_pressed)
-		if not hud.auto_play_toggled.is_connected(_on_auto_play_toggled):
-			hud.auto_play_toggled.connect(_on_auto_play_toggled)
-
-
-func _disconnect_signals() -> void:
-	if EventBus.turn_started.is_connected(_on_turn_started):
-		EventBus.turn_started.disconnect(_on_turn_started)
-	if EventBus.combat_ended.is_connected(_on_combat_ended):
-		EventBus.combat_ended.disconnect(_on_combat_ended)
-
-
-func _resolve_fallback_nodes() -> void:
-	if round_state_machine == null:
-		round_state_machine = get_node_or_null(^"Components/RoundStateMachine") as RoundStateMachine
-
-
-func _validate_wiring() -> bool:
-	var missing: Array[String] = []
-	if board == null:
-		missing.append("Board")
-	if shop == null:
-		missing.append("Shop")
-	if hud == null:
-		missing.append("Hud")
-	if combat_controller == null:
-		missing.append("CombatController")
-	if synergy_tracker == null:
-		missing.append("SynergyTracker")
-	if stage_manager == null:
-		missing.append("Stage")
-	if round_state_machine == null:
-		missing.append("Components/RoundStateMachine")
-	if missing.is_empty():
-		return true
-	push_error("CombatPhaseCoordinator missing required nodes: %s" % ", ".join(missing))
-	return false
+	if hud != null: hud.set_phase_text(label)
+	if _initialized and prev != _phase:
+		EventBus.phase_changed.emit(prev, _phase)

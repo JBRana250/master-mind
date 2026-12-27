@@ -27,7 +27,7 @@ func update(delta: float) -> void:
 	_decided = true
 	var action := ctx.compute_enemy_action(_unit)
 	var action_kind: StringName = action.get("action", &"wait")
-	if action_kind == &"wait":
+	if action_kind == &"wait" or bool(action.get("instant", false)):
 		ctx.finish_current_turn()
 		transition_requested.emit(&"NextTurn", {})
 	else:

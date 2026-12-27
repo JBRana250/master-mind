@@ -1,7 +1,10 @@
 class_name CombatController
 extends Node
-## Thin coordinator for combat commands, wiring child components and CombatContext.
-## Combat lifecycle events are published through CombatEventBridge onto EventBus.
+## Thin coordinator for combat lifecycle commands and player turn input routing.
+## Delegates wiring/validation to CombatControllerWiring and publishes events via CombatEventBridge.
+
+signal transform_choice_requested(ability_name: String, unit_label: String, choices: Array[String])
+signal action_mode_changed(mode: StringName)
 
 @export_group("Scene References")
 @export var state_machine: CombatStateMachine
@@ -9,22 +12,18 @@ extends Node
 @export var turn_presenter: CombatTurnPresenter
 @export var ai_executor: CombatAIExecutor
 @export var event_bridge: CombatEventBridge
+@export var ability_resolver: AbilityResolver
 
-# Injected by Main through setup().
 var board: Board
-
 var session := CombatSessionState.new()
 var queue := InitiativeQueue.new()
-
 var _context: CombatContext
 var _connected_selection_controller: BoardSelectionController
 var _wired: bool = false
 
 
 func _exit_tree() -> void:
-	if _connected_selection_controller != null and is_instance_valid(_connected_selection_controller):
-		if _connected_selection_controller.tile_deselected.is_connected(_on_board_tile_deselected):
-			_connected_selection_controller.tile_deselected.disconnect(_on_board_tile_deselected)
+	CombatControllerWiring.disconnect_selection(_connected_selection_controller, _on_board_tile_deselected)
 	_connected_selection_controller = null
 	_context = null
 
@@ -33,14 +32,25 @@ func setup(target_board: Board) -> void:
 	if _wired and board == target_board:
 		return
 	board = target_board
-	_resolve_fallback_nodes()
-	if not _validate_wiring():
+	CombatControllerWiring.resolve_fallbacks(self)
+	if not CombatControllerWiring.validate(self):
 		return
 	action_runner.setup(board, queue)
 	turn_presenter.setup(board, session)
-	ai_executor.setup(board, session, action_runner)
-	_connect_signals()
-	_context = CombatContext.new(self, board, session, queue, action_runner, turn_presenter, ai_executor, event_bridge)
+	ability_resolver.setup(board, queue, action_runner)
+	ai_executor.setup(board, session, action_runner, ability_resolver)
+	CombatControllerWiring.connect_signals(self, {
+		"action_done": _on_action_animation_done,
+		"damage": _on_damage_resolved,
+		"heal": _on_heal_resolved,
+		"ability": _on_ability_triggered,
+		"runner_defeated": _on_unit_defeated,
+		"resolver_defeated": _on_resolver_unit_defeated,
+		"status": _on_status_emitted,
+		"queue_update": _on_queue_update_requested,
+	})
+	_bind_selection_controller()
+	_context = CombatContext.new(self, board, session, queue, action_runner, turn_presenter, ai_executor, event_bridge, ability_resolver)
 	state_machine.setup(_context)
 	_wired = true
 
@@ -61,6 +71,7 @@ func end_and_reset() -> void:
 	session.reset()
 	session.auto_play_enabled = keep_auto_play
 	queue.clear()
+	ability_resolver.clear_death_guards()
 	action_runner.free_defeated_nodes()
 	state_machine.transition_to(&"Inactive")
 	event_bridge.emit_queue_updated([], null, 0, 0)
@@ -74,6 +85,22 @@ func pass_active_turn() -> bool:
 	return state_machine.transition_to(&"NextTurn")
 
 
+func get_active_ability_info() -> Dictionary:
+	return CombatControllerWiring.build_active_ability_info(session.active_unit)
+
+
+func get_player_action_state() -> Dictionary:
+	return CombatControllerWiring.build_player_action_state(self)
+
+
+func set_action_mode(mode: StringName) -> bool:
+	return _wired and CombatControllerWiring.toggle_action_mode(self, mode)
+
+
+func toggle_active_ability_targeting() -> bool:
+	return _wired and CombatControllerWiring.toggle_active_ability(self, _context)
+
+
 func execute_auto_player_action() -> void:
 	if not _wired:
 		return
@@ -84,6 +111,10 @@ func execute_auto_player_action() -> void:
 	if not bool(result.get("dispatched", false)) or result.get("action", &"wait") == &"wait":
 		pass_active_turn()
 		return
+	if bool(result.get("instant", false)):
+		_context.finish_current_turn()
+		state_machine.transition_to(&"NextTurn")
+		return
 	state_machine.transition_to(&"ResolvingAction", result)
 
 
@@ -92,85 +123,63 @@ func handle_tile_activation(tile: Vector2i) -> bool:
 		return false
 	if state_machine.current_state_name != &"PlayerTurn" or session.active_unit == null:
 		return true
-	if tile in session.legal_captures:
-		action_runner.dispatch_attack(session.active_unit, tile)
-		state_machine.transition_to(&"ResolvingAction", {
-			"action": &"attack", "unit": session.active_unit, "target_tile": tile
-		})
+	var unit := session.active_unit
+	var mode := session.action_mode
+	if mode == &"active":
+		if session.pending_ability != &"" and tile in session.legal_abilities:
+			var target := board.occupancy.get_unit_at(tile)
+			if target != null and ability_resolver.execute_active_ability(unit, String(session.pending_ability), target):
+				_finish_instant_turn()
 		return true
-	if tile in session.legal_moves:
-		if not action_runner.dispatch_move(session.active_unit, tile):
-			return true
-		state_machine.transition_to(&"ResolvingAction", {
-			"action": &"move", "unit": session.active_unit, "target_tile": tile
-		})
+	if (mode == &"combined" or mode == &"attack") and tile in session.legal_heals:
+		if ability_resolver.execute_heal(unit, tile):
+			_finish_instant_turn()
 		return true
-	event_bridge.emit_status("Choose a green move tile, red capture tile, or Pass Turn for %s." % CombatActionRunner.format_unit(session.active_unit))
+	if (mode == &"combined" or mode == &"attack") and tile in session.legal_captures:
+		CombatControllerWiring.dispatch_capture(self, _context, unit, tile)
+		return true
+	if (mode == &"combined" or mode == &"move") and tile in session.legal_moves:
+		if action_runner.dispatch_move(unit, tile):
+			state_machine.transition_to(&"ResolvingAction", {"action": &"move", "unit": unit, "target_tile": tile})
+		return true
+	event_bridge.emit_status("Choose a highlighted tile or action for %s." % CombatActionRunner.format_unit(unit))
 	return true
 
 
-func _connect_signals() -> void:
-	if not action_runner.action_animation_done.is_connected(_on_action_animation_done):
-		action_runner.action_animation_done.connect(_on_action_animation_done)
-	if not action_runner.damage_resolved.is_connected(_on_damage_resolved):
-		action_runner.damage_resolved.connect(_on_damage_resolved)
-	if not action_runner.unit_defeated.is_connected(_on_unit_defeated):
-		action_runner.unit_defeated.connect(_on_unit_defeated)
-	if not action_runner.status_reported.is_connected(_on_status_emitted):
-		action_runner.status_reported.connect(_on_status_emitted)
-	if not turn_presenter.status_emitted.is_connected(_on_status_emitted):
-		turn_presenter.status_emitted.connect(_on_status_emitted)
+func _finish_instant_turn() -> void:
+	_context.finish_current_turn()
+	state_machine.transition_to(&"NextTurn")
+
+
+func _bind_selection_controller() -> void:
 	if _connected_selection_controller != board.selection_controller:
-		if _connected_selection_controller != null and is_instance_valid(_connected_selection_controller):
-			if _connected_selection_controller.tile_deselected.is_connected(_on_board_tile_deselected):
-				_connected_selection_controller.tile_deselected.disconnect(_on_board_tile_deselected)
+		CombatControllerWiring.disconnect_selection(_connected_selection_controller, _on_board_tile_deselected)
 		_connected_selection_controller = board.selection_controller
 	if _connected_selection_controller != null and not _connected_selection_controller.tile_deselected.is_connected(_on_board_tile_deselected):
 		_connected_selection_controller.tile_deselected.connect(_on_board_tile_deselected)
 
 
-func _on_status_emitted(message: String) -> void:
-	event_bridge.emit_status(message)
+func _on_status_emitted(message: String) -> void: event_bridge.emit_status(message)
+func _on_damage_resolved(a: BaseUnit, d: BaseUnit, amt: int, hp: int) -> void: event_bridge.emit_damage_dealt(a, d, amt, hp)
+func _on_heal_resolved(h: BaseUnit, t: BaseUnit, amt: int, hp: int) -> void: event_bridge.emit_unit_healed(h, t, amt, hp)
+func _on_ability_triggered(c: BaseUnit, id: String, t: BaseUnit, det: Dictionary) -> void: event_bridge.emit_ability_triggered(c, id, t, det)
+func _on_resolver_unit_defeated(d: BaseUnit, tile: Vector2i, k: BaseUnit, is_s: bool) -> void: event_bridge.emit_unit_defeated(d, tile, k, is_s)
+func _on_queue_update_requested() -> void:
+	if _context != null: _context._emit_queue_update()
 
+func _on_unit_defeated(d: BaseUnit, tile: Vector2i, k: BaseUnit, is_s: bool) -> void:
+	event_bridge.emit_unit_defeated(d, tile, k, is_s)
+	if ability_resolver != null: ability_resolver.handle_unit_defeated(d, tile, k, is_s)
 
 func _on_board_tile_deselected() -> void:
 	if state_machine.current_state_name == &"PlayerTurn":
 		turn_presenter.restore_player_selection()
+		action_mode_changed.emit(&"combined")
 
+func resolve_transform_choice(troop_id: String) -> void:
+	if state_machine != null and state_machine.current_state_name == &"ResolvingAction" and state_machine.current_state != null:
+		state_machine.current_state.call("notify_transform_choice", troop_id)
 
 func _on_action_animation_done() -> void:
 	if state_machine.current_state_name == &"ResolvingAction" and state_machine.current_state != null:
 		state_machine.current_state.call("notify_animation_done")
-
-
-func _on_damage_resolved(attacker: BaseUnit, defender: BaseUnit, amount: int, hp_after: int) -> void:
-	event_bridge.emit_damage_dealt(attacker, defender, amount, hp_after)
-
-
-func _on_unit_defeated(defender: BaseUnit, tile: Vector2i) -> void:
-	event_bridge.emit_unit_defeated(defender, tile)
-
-
-func _resolve_fallback_nodes() -> void:
-	if state_machine == null: state_machine = get_node_or_null(^"Components/CombatStateMachine") as CombatStateMachine
-	if action_runner == null: action_runner = get_node_or_null(^"Components/CombatActionRunner") as CombatActionRunner
-	if turn_presenter == null: turn_presenter = get_node_or_null(^"Components/CombatTurnPresenter") as CombatTurnPresenter
-	if ai_executor == null: ai_executor = get_node_or_null(^"Components/CombatAIExecutor") as CombatAIExecutor
-	if event_bridge == null: event_bridge = get_node_or_null(^"Components/CombatEventBridge") as CombatEventBridge
-
-
-func _validate_wiring() -> bool:
-	var missing: Array[String] = []
-	if board == null: missing.append("Board")
-	else:
-		if board.occupancy == null: missing.append("Board/Occupancy")
-		if board.highlighter == null: missing.append("Board/Highlighter")
-		if board.selection_controller == null: missing.append("Board/SelectionController")
-	if state_machine == null: missing.append("Components/CombatStateMachine")
-	if action_runner == null: missing.append("Components/CombatActionRunner")
-	if turn_presenter == null: missing.append("Components/CombatTurnPresenter")
-	if ai_executor == null: missing.append("Components/CombatAIExecutor")
-	if event_bridge == null: missing.append("Components/CombatEventBridge")
-	if missing.is_empty(): return true
-	push_error("CombatController missing required nodes: %s" % ", ".join(missing))
-	return false

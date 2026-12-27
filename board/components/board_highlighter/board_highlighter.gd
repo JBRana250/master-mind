@@ -11,6 +11,8 @@ var _selected_tile: Variant = null
 var _hovered_tile: Variant = null
 var _legal_moves: Array[Vector2i] = []
 var _capture_tiles: Array[Vector2i] = []
+var _heal_tiles: Array[Vector2i] = []
+var _ability_tiles: Array[Vector2i] = []
 
 
 func setup(tiles: Dictionary, deployment_visible: bool = false) -> void:
@@ -75,10 +77,14 @@ func toggle_deployment_visible() -> bool:
 func set_legal_actions(
 	moves: Array[Vector2i],
 	captures: Array[Vector2i],
-	selected: Variant = null
+	selected: Variant = null,
+	heals: Array[Vector2i] = [],
+	abilities: Array[Vector2i] = []
 ) -> void:
 	_legal_moves = moves.duplicate()
 	_capture_tiles = captures.duplicate()
+	_heal_tiles = heals.duplicate()
+	_ability_tiles = abilities.duplicate()
 	_selected_tile = selected
 	refresh_highlights()
 
@@ -86,6 +92,8 @@ func set_legal_actions(
 func set_selected_tile(tile: Variant) -> void:
 	_legal_moves.clear()
 	_capture_tiles.clear()
+	_heal_tiles.clear()
+	_ability_tiles.clear()
 	_selected_tile = tile
 	refresh_highlights()
 
@@ -94,6 +102,8 @@ func clear_selection_highlights() -> void:
 	_selected_tile = null
 	_legal_moves.clear()
 	_capture_tiles.clear()
+	_heal_tiles.clear()
+	_ability_tiles.clear()
 	refresh_highlights()
 
 
@@ -129,6 +139,12 @@ func refresh_highlights() -> void:
 
 	for capture_tile in _capture_tiles:
 		set_tile_highlight(capture_tile, BoardTile.HighlightState.CAPTURE)
+
+	for heal_tile in _heal_tiles:
+		set_tile_highlight(heal_tile, BoardTile.HighlightState.ALLY_HEAL)
+
+	for ability_tile in _ability_tiles:
+		set_tile_highlight(ability_tile, BoardTile.HighlightState.ABILITY)
 
 	if _selected_tile is Vector2i:
 		set_tile_highlight(_selected_tile, BoardTile.HighlightState.SELECTED)

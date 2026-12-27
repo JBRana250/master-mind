@@ -1,0 +1,93 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/action_panel/unit_info_badge.gd" id="1_badge"]
+[ext_resource type="Theme" path="res://ui/action_panel/tactical_action_theme.tres" id="2_theme"]
+
+[node name="UnitInfoBadge" type="PanelContainer" node_paths=PackedStringArray("portrait_rect", "portrait_fallback_label", "name_label", "role_badge", "role_label", "hp_bar", "hp_label", "agi_label")]
+custom_minimum_size = Vector2(226, 0)
+size_flags_vertical = 8
+theme = ExtResource("2_theme")
+theme_type_variation = &"TacticalBadgeBox"
+script = ExtResource("1_badge")
+portrait_rect = NodePath("Row/PortraitFrame/Portrait")
+portrait_fallback_label = NodePath("Row/PortraitFrame/FallbackLabel")
+name_label = NodePath("Row/InfoColumn/TitleRow/NameLabel")
+role_badge = NodePath("Row/InfoColumn/RoleBadge")
+role_label = NodePath("Row/InfoColumn/RoleBadge/RoleLabel")
+hp_bar = NodePath("Row/InfoColumn/HpRow/HpBar")
+hp_label = NodePath("Row/InfoColumn/HpRow/HpBar/HpLabel")
+agi_label = NodePath("Row/InfoColumn/AgiLabel")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortraitFrame" type="PanelContainer" parent="Row"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"TacticalPortraitFrame"
+
+[node name="Portrait" type="TextureRect" parent="Row/PortraitFrame"]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FallbackLabel" type="Label" parent="Row/PortraitFrame"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"TacticalTitleLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InfoColumn" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 5
+
+[node name="TitleRow" type="HBoxContainer" parent="Row/InfoColumn"]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Row/InfoColumn/TitleRow"]
+layout_mode = 2
+theme_type_variation = &"TacticalTitleLabel"
+text = "KNIGHT · 1★"
+
+[node name="RoleBadge" type="PanelContainer" parent="Row/InfoColumn"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"TacticalRoleBadge"
+
+[node name="RoleLabel" type="Label" parent="Row/InfoColumn/RoleBadge"]
+layout_mode = 2
+theme_type_variation = &"TacticalMutedLabel"
+text = "SKIRMISHER"
+
+[node name="HpRow" type="HBoxContainer" parent="Row/InfoColumn"]
+layout_mode = 2
+
+[node name="HpBar" type="ProgressBar" parent="Row/InfoColumn/HpRow"]
+custom_minimum_size = Vector2(126, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="Row/InfoColumn/HpRow/HpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 10
+text = "HP 10 / 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AgiLabel" type="Label" parent="Row/InfoColumn"]
+layout_mode = 2
+theme_type_variation = &"TacticalStatLabel"
+text = "AGI: 4"
