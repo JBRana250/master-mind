@@ -118,9 +118,9 @@ func set_active_ability_ui(info: Dictionary) -> void:
 		return
 	var ab_name := str(info.get("name", "Ability"))
 	var cd := int(info.get("cooldown", 0))
-	var ready := bool(info.get("ready", false))
-	ability_button.text = ab_name if ready else "%s (CD %d)" % [ab_name, cd]
-	ability_button.disabled = not ready
+	var is_ready := bool(info.get("ready", false))
+	ability_button.text = ab_name if is_ready else "%s (CD %d)" % [ab_name, cd]
+	ability_button.disabled = not is_ready
 	ability_button.visible = true
 
 

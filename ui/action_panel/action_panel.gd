@@ -98,10 +98,10 @@ func update_turn_state(state: Dictionary) -> void:
 			var ab_name := str(active_info.get("name", "Active")).to_upper()
 			var base_cd := int(active_info.get("base_cooldown", 0))
 			var cd := int(active_info.get("cooldown", 0))
-			var ready := bool(active_info.get("ready", false))
-			var subtitle := "NO COOLDOWN" if base_cd <= 0 else ("READY" if ready else "CD: %d" % cd)
+			var is_ready := bool(active_info.get("ready", false))
+			var subtitle := "NO COOLDOWN" if base_cd <= 0 else ("READY" if is_ready else "CD: %d" % cd)
 			active_row.visible = true
-			active_row.configure(ab_name, subtitle, not ready, selected_mode == &"active")
+			active_row.configure(ab_name, subtitle, not is_ready, selected_mode == &"active")
 	if pass_row != null:
 		pass_row.configure("PASS", "", false, false)
 
@@ -124,18 +124,18 @@ func refresh_shortcuts() -> void:
 		pass_row.set_shortcut_badge(InputGlyphResolver.resolve_action_label(ACTION_PASS, _device, _controller_family), kind)
 
 
-func _set_faded_visible(show: bool) -> void:
-	if _showing == show and visible == show:
+func _set_faded_visible(_show: bool) -> void:
+	if _showing == _show and visible == _show:
 		return
-	_showing = show
+	_showing = _show
 	if _fade_tween != null and _fade_tween.is_valid():
 		_fade_tween.kill()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if show:
+	if _show:
 		visible = true
 	_fade_tween = create_tween()
-	_fade_tween.tween_property(self, "modulate:a", 1.0 if show else 0.0, FADE_DURATION)
-	if not show:
+	_fade_tween.tween_property(self, "modulate:a", 1.0 if _show else 0.0, FADE_DURATION)
+	if not _show:
 		_fade_tween.tween_callback(func() -> void:
 			if not _showing:
 				visible = false

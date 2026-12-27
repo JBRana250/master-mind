@@ -31,7 +31,6 @@ var _flash_tween: Tween
 @onready var _sprite: Sprite3D = $Sprite3D
 @onready var _star_label: Label3D = $StarLabel
 @onready var _hp_ring: UnitHealthRing = get_node_or_null(^"HpViewport/HealthRing") as UnitHealthRing
-@onready var _hp_bar_sprite: Sprite3D = get_node_or_null(^"HpBarSprite") as Sprite3D
 @onready var _shadow_disc: MeshInstance3D = $ShadowDisc
 
 
@@ -93,4 +92,3 @@ func _update_sprite_position() -> void:
 		var lift: float = max(0.0, _offset_y)
 		var shadow_scale: float = clampf(1.0 - lift * 1.4, 0.65, 1.0)
 		_shadow_disc.scale = Vector3(shadow_scale, 1.0, shadow_scale)
-

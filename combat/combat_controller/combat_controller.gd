@@ -3,6 +3,7 @@ extends Node
 ## Thin coordinator for combat lifecycle commands and player turn input routing.
 ## Delegates wiring/validation to CombatControllerWiring and publishes events via CombatEventBridge.
 
+@warning_ignore("unused_signal")
 signal transform_choice_requested(ability_name: String, unit_label: String, choices: Array[String])
 signal action_mode_changed(mode: StringName)
 

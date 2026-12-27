@@ -10,8 +10,8 @@ static func format_effect(effect: Dictionary) -> String:
 	var label := stat_label(stat)
 	if op == "multiply":
 		var pct := roundi((value - 1.0) * 100.0)
-		var sign := "+" if pct >= 0 else ""
-		return "%s%d%% %s" % [sign, pct, label]
+		var sign_char := "+" if pct >= 0 else ""
+		return "%s%d%% %s" % [sign_char, pct, label]
 	if stat in ["damage_reduction", "post_move_bonus", "multi_target_bonus", "vs_debuffed_bonus", "shield_strength", "heal_bonus", "buff_strength", "execute_bonus"]:
 		var pct_add := roundi(value * 100.0)
 		var sign_add := "+" if pct_add >= 0 else ""

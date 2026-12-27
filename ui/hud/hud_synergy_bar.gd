@@ -34,22 +34,24 @@ func render(snapshot: Array[Dictionary]) -> void:
 		if i >= snapshot.size():
 			panel.visible = false
 			continue
+		
 		var entry := snapshot[i]
 		var syn_name := str(entry.get("name", ""))
 		var count := int(entry.get("count", 0))
 		var target := int(entry.get("target_threshold", 0))
 		var is_active := bool(entry.get("is_active", false))
-		var summary := str(entry.get("effect_summary", ""))
+		
 		panel.tooltip_text = str(entry.get("tooltip", ""))
 		lbl.tooltip_text = panel.tooltip_text
-		if is_active and not summary.is_empty():
-			lbl.text = "%s %d/%d (%s)" % [syn_name, count, target, summary]
+		lbl.text = "%s %d/%d" % [syn_name, count, target]
+		
+		if is_active:
 			panel.add_theme_stylebox_override("panel", _active_style)
 			lbl.add_theme_color_override("font_color", ACTIVE_TEXT_COLOR)
 		else:
-			lbl.text = "%s %d/%d" % [syn_name, count, target]
 			panel.add_theme_stylebox_override("panel", _inactive_style)
 			lbl.add_theme_color_override("font_color", INACTIVE_TEXT_COLOR)
+		
 		panel.visible = true
 
 
