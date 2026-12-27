@@ -1,12 +1,14 @@
 class_name UnitFactory
 extends RefCounted
-## Instantiates authored troop scenes (pawn, knight, bishop, rook) by troop_id.
+## Instantiates authored troop scenes (pawn, knight, bishop, rook, king, queen) by troop_id.
 
 const SCENE_PATHS: Dictionary = {
 	"pawn": "res://units/pawn/pawn.tscn",
 	"knight": "res://units/knight/knight.tscn",
 	"bishop": "res://units/bishop/bishop.tscn",
 	"rook": "res://units/rook/rook.tscn",
+	"king": "res://units/king/king.tscn",
+	"queen": "res://units/queen/queen.tscn",
 }
 
 const SPRITE_PATHS: Dictionary = {
@@ -14,6 +16,8 @@ const SPRITE_PATHS: Dictionary = {
 	"knight": "res://assets/troops/knight/knight.svg",
 	"bishop": "res://assets/troops/bishop/bishop.svg",
 	"rook": "res://assets/troops/rook/rook.svg",
+	"king": "res://assets/troops/king/king.svg",
+	"queen": "res://assets/troops/queen/queen.svg",
 }
 
 static var _next_id: int = 1

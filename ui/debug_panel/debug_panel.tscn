@@ -14,14 +14,14 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="DebugPanel" type="Control" unique_id=438560167 node_paths=PackedStringArray("gold_10_button", "gold_50_button", "spawn_pawn_button", "spawn_knight_button", "spawn_bishop_button", "spawn_rook_button", "jump_regular_button", "jump_elite_button", "jump_boss_button")]
+[node name="DebugPanel" type="Control" unique_id=438560167 node_paths=PackedStringArray("gold_10_button", "gold_50_button", "spawn_pawn_button", "spawn_knight_button", "spawn_bishop_button", "spawn_rook_button", "spawn_king_button", "spawn_queen_button", "jump_regular_button", "jump_elite_button", "jump_boss_button")]
 visible = false
 layout_mode = 3
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -176.0
+offset_top = -204.0
 offset_right = 276.0
 offset_bottom = -12.0
 grow_vertical = 0
@@ -32,6 +32,8 @@ spawn_pawn_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/Spaw
 spawn_knight_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnKnightButton")
 spawn_bishop_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnBishopButton")
 spawn_rook_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnRookButton")
+spawn_king_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnKingButton")
+spawn_queen_button = NodePath("PanelContainer/MarginContainer/VBox/SpawnGrid/SpawnQueenButton")
 jump_regular_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpRegularButton")
 jump_elite_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpEliteButton")
 jump_boss_button = NodePath("PanelContainer/MarginContainer/VBox/StageRow/JumpBossButton")
@@ -107,6 +109,18 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 11
 text = "Spawn Rook"
+
+[node name="SpawnKingButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn King"
+
+[node name="SpawnQueenButton" type="Button" parent="PanelContainer/MarginContainer/VBox/SpawnGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Spawn Queen"
 
 [node name="StageRow" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBox" unique_id=54498537]
 layout_mode = 2

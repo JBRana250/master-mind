@@ -1,12 +1,15 @@
 class_name Hud
 extends Control
-## In-game HUD for phase, economy, synergies, combat controls, and global game speed.
+## In-game HUD for phase, economy, stage, combat controls, and global game speed.
+## Synergy badge caching, styling, and rendering live in HudSynergyBar.
 
 signal auto_play_toggled(enabled: bool)
 signal cycle_shop_level_pressed()
 signal cycle_stage_pressed()
 signal fight_pressed()
 signal pass_turn_pressed()
+signal ability_pressed()
+signal transform_choice_selected(troop_id: String)
 
 @export_group("Scene References")
 @export var phase_label: Label
@@ -19,44 +22,44 @@ signal pass_turn_pressed()
 @export var stage_label: Label
 @export var fight_button: Button
 @export var pass_turn_button: Button
+@export var ability_button: Button
 @export var synergy_badges_root: VBoxContainer
 @export var turn_queue_strip: TurnQueueStrip
+@export var transform_choice_dialog: TransformChoiceDialog
 
-var _badge_panels: Array[PanelContainer] = []
-var _badge_labels: Array[Label] = []
-var _active_badge_style: StyleBoxFlat
-var _inactive_badge_style: StyleBoxFlat
+const SPEED_VALUES: Array[float] = [1.0, 2.0, 4.0, 8.0]
+var _synergy_bar := HudSynergyBar.new()
 
 
 func _ready() -> void:
 	_resolve_fallback_nodes()
-	_cache_synergy_badges()
-	_init_badge_styles()
+	_synergy_bar.setup(synergy_badges_root)
 	if auto_button != null and not auto_button.toggled.is_connected(_on_auto_toggled):
 		auto_button.toggled.connect(_on_auto_toggled)
-	if speed_1x_button != null:
-		speed_1x_button.pressed.connect(_on_speed_1x_pressed)
-	if speed_2x_button != null:
-		speed_2x_button.pressed.connect(_on_speed_2x_pressed)
-	if speed_4x_button != null:
-		speed_4x_button.pressed.connect(_on_speed_4x_pressed)
-	if speed_8x_button != null:
-		speed_8x_button.pressed.connect(_on_speed_8x_pressed)
+	var speed_buttons: Array[Button] = [speed_1x_button, speed_2x_button, speed_4x_button, speed_8x_button]
+	for i in range(speed_buttons.size()):
+		if speed_buttons[i] != null:
+			speed_buttons[i].pressed.connect(_set_game_speed.bind(SPEED_VALUES[i]))
 	_set_game_speed(1.0)
 	if fight_button != null and not fight_button.pressed.is_connected(_on_fight_pressed):
 		fight_button.pressed.connect(_on_fight_pressed)
 	if pass_turn_button != null and not pass_turn_button.pressed.is_connected(_on_pass_turn_pressed):
 		pass_turn_button.pressed.connect(_on_pass_turn_pressed)
+	if ability_button != null and not ability_button.pressed.is_connected(_on_ability_pressed):
+		ability_button.pressed.connect(_on_ability_pressed)
+	if transform_choice_dialog != null and not transform_choice_dialog.choice_selected.is_connected(_on_transform_choice_selected):
+		transform_choice_dialog.choice_selected.connect(_on_transform_choice_selected)
 
 
 func set_phase_text(phase_name: String) -> void:
 	if phase_label != null:
-		phase_label.text = "%s" % phase_name
+		phase_label.text = phase_name
 
 
 func set_gold(amount: int) -> void:
 	if gold_label != null:
 		gold_label.text = "%dg" % amount
+
 
 func set_stage_info(stage_def: Dictionary, stage_index: int, total_stages: int) -> void:
 	if stage_label == null:
@@ -74,106 +77,68 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label:
 	var in_result := phase_name == "RESULT" or in_victory or in_defeat
 	if pass_turn_button != null:
 		pass_turn_button.visible = in_combat and is_player_turn
+	if ability_button != null and not (in_combat and is_player_turn):
+		ability_button.visible = false
 	if auto_button != null:
 		auto_button.visible = in_combat
-	if fight_button != null:
-		if in_shop:
-			fight_button.text = action_label if not action_label.is_empty() else "Start Combat"
-			fight_button.disabled = false
-		elif in_combat:
-			fight_button.text = action_label if not action_label.is_empty() else "In Combat..."
-			fight_button.disabled = true
-		elif in_result:
-			var fallback_text := "Return to Shop"
-			if in_victory:
-				fallback_text = "Next Stage"
-			elif in_defeat:
-				fallback_text = "Retry Stage"
-			fight_button.text = action_label if not action_label.is_empty() else fallback_text
-			fight_button.disabled = false
+	if fight_button == null:
+		return
+	if in_shop:
+		fight_button.text = action_label if not action_label.is_empty() else "Start Combat"
+		fight_button.disabled = false
+	elif in_combat:
+		fight_button.text = action_label if not action_label.is_empty() else "In Combat..."
+		fight_button.disabled = true
+	elif in_result:
+		var fallback_text := "Next Stage" if in_victory else ("Retry Stage" if in_defeat else "Return to Shop")
+		fight_button.text = action_label if not action_label.is_empty() else fallback_text
+		fight_button.disabled = false
 
 
 func set_synergies(snapshot: Array[Dictionary]) -> void:
-	for i in range(_badge_panels.size()):
-		var panel := _badge_panels[i]
-		var lbl := _badge_labels[i]
-		if i >= snapshot.size():
-			panel.visible = false
-			continue
-		var entry := snapshot[i]
-		var syn_name := str(entry.get("name", ""))
-		var count := int(entry.get("count", 0))
-		var target := int(entry.get("target_threshold", 0))
-		var is_active := bool(entry.get("is_active", false))
-		var summary := str(entry.get("effect_summary", ""))
-		if is_active and not summary.is_empty():
-			lbl.text = "%s %d/%d (%s)" % [syn_name, count, target, summary]
-			panel.add_theme_stylebox_override("panel", _active_badge_style)
-			lbl.add_theme_color_override("font_color", Color(0.99, 0.9, 0.56, 1.0))
-		else:
-			lbl.text = "%s %d/%d" % [syn_name, count, target]
-			panel.add_theme_stylebox_override("panel", _inactive_badge_style)
-			lbl.add_theme_color_override("font_color", Color(0.68, 0.74, 0.84, 0.85))
-		panel.visible = true
+	_synergy_bar.render(snapshot)
 
 
-func _cache_synergy_badges() -> void:
-	_badge_panels.clear()
-	_badge_labels.clear()
-	if synergy_badges_root == null:
+func set_active_ability_ui(info: Dictionary) -> void:
+	if ability_button == null:
 		return
-	for child in synergy_badges_root.get_children():
-		if child is PanelContainer:
-			var panel := child as PanelContainer
-			var lbl := panel.get_node_or_null(^"Label") as Label
-			if lbl != null:
-				_badge_panels.append(panel)
-				_badge_labels.append(lbl)
+	if info.is_empty():
+		ability_button.visible = false
+		return
+	var ab_name := str(info.get("name", "Ability"))
+	var cd := int(info.get("cooldown", 0))
+	var ready := bool(info.get("ready", false))
+	ability_button.text = ab_name if ready else "%s (CD %d)" % [ab_name, cd]
+	ability_button.disabled = not ready
+	ability_button.visible = true
 
 
-func _init_badge_styles() -> void:
-	_active_badge_style = _make_badge_style(Color(0.26, 0.22, 0.1, 0.96), Color(0.98, 0.78, 0.22, 0.95))
-	_inactive_badge_style = _make_badge_style(Color(0.11, 0.14, 0.2, 0.82), Color(0.32, 0.38, 0.48, 0.65))
+func show_transform_choice(ability_name: String, unit_label: String, choices: Array[String]) -> void:
+	if transform_choice_dialog != null:
+		transform_choice_dialog.show_choices(ability_name, unit_label, choices)
 
 
-func _make_badge_style(bg: Color, border: Color) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = bg
-	box.border_color = border
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(4)
-	box.content_margin_left = 8
-	box.content_margin_right = 8
-	box.content_margin_top = 2
-	box.content_margin_bottom = 2
-	return box
+func hide_transform_choice() -> void:
+	if transform_choice_dialog != null:
+		transform_choice_dialog.hide_dialog()
 
 
 func _resolve_fallback_nodes() -> void:
-	if phase_label == null:
-		phase_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel") as Label
-	if gold_label == null:
-		gold_label = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel") as Label
-	if auto_button == null:
-		auto_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/AutoButton") as Button
-	if speed_1x_button == null:
-		speed_1x_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed1xButton") as Button
-	if speed_2x_button == null:
-		speed_2x_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed2xButton") as Button
-	if speed_4x_button == null:
-		speed_4x_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed4xButton") as Button
-	if speed_8x_button == null:
-		speed_8x_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/Speed8xButton") as Button
-	if stage_label == null:
-		stage_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/StageLabel") as Label
-	if fight_button == null:
-		fight_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/FightButton") as Button
-	if pass_turn_button == null:
-		pass_turn_button = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/PassTurnButton") as Button
-	if synergy_badges_root == null:
-		synergy_badges_root = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges") as VBoxContainer
-	if turn_queue_strip == null:
-		turn_queue_strip = get_node_or_null(^"VBoxContainer/TurnQueueStrip") as TurnQueueStrip
+	var row := ^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/"
+	if phase_label == null: phase_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel") as Label
+	if gold_label == null: gold_label = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/GoldLabel") as Label
+	if auto_button == null: auto_button = get_node_or_null(NodePath(str(row) + "AutoButton")) as Button
+	if speed_1x_button == null: speed_1x_button = get_node_or_null(NodePath(str(row) + "Speed1xButton")) as Button
+	if speed_2x_button == null: speed_2x_button = get_node_or_null(NodePath(str(row) + "Speed2xButton")) as Button
+	if speed_4x_button == null: speed_4x_button = get_node_or_null(NodePath(str(row) + "Speed4xButton")) as Button
+	if speed_8x_button == null: speed_8x_button = get_node_or_null(NodePath(str(row) + "Speed8xButton")) as Button
+	if stage_label == null: stage_label = get_node_or_null(NodePath(str(row) + "StageLabel")) as Label
+	if fight_button == null: fight_button = get_node_or_null(NodePath(str(row) + "FightButton")) as Button
+	if pass_turn_button == null: pass_turn_button = get_node_or_null(NodePath(str(row) + "PassTurnButton")) as Button
+	if ability_button == null: ability_button = get_node_or_null(NodePath(str(row) + "AbilityButton")) as Button
+	if synergy_badges_root == null: synergy_badges_root = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges") as VBoxContainer
+	if turn_queue_strip == null: turn_queue_strip = get_node_or_null(^"VBoxContainer/TurnQueueStrip") as TurnQueueStrip
+	if transform_choice_dialog == null: transform_choice_dialog = get_node_or_null(^"TransformChoiceDialog") as TransformChoiceDialog
 
 
 func _on_auto_toggled(enabled: bool) -> void:
@@ -185,39 +150,14 @@ func _on_auto_toggled(enabled: bool) -> void:
 func _set_game_speed(multiplier: float) -> void:
 	Engine.time_scale = multiplier
 	var buttons: Array[Button] = [speed_1x_button, speed_2x_button, speed_4x_button, speed_8x_button]
-	var values: Array[float] = [1.0, 2.0, 4.0, 8.0]
 	for i in range(buttons.size()):
 		if buttons[i] != null:
-			buttons[i].set_pressed_no_signal(is_equal_approx(multiplier, values[i]))
+			buttons[i].set_pressed_no_signal(is_equal_approx(multiplier, SPEED_VALUES[i]))
 
 
-func _on_speed_1x_pressed() -> void:
-	_set_game_speed(1.0)
-
-
-func _on_speed_2x_pressed() -> void:
-	_set_game_speed(2.0)
-
-
-func _on_speed_4x_pressed() -> void:
-	_set_game_speed(4.0)
-
-
-func _on_speed_8x_pressed() -> void:
-	_set_game_speed(8.0)
-
-
-func _on_shop_level_pressed() -> void:
-	cycle_shop_level_pressed.emit()
-
-
-func _on_stage_pressed() -> void:
-	cycle_stage_pressed.emit()
-
-
-func _on_fight_pressed() -> void:
-	fight_pressed.emit()
-
-
-func _on_pass_turn_pressed() -> void:
-	pass_turn_pressed.emit()
+func _on_shop_level_pressed() -> void: cycle_shop_level_pressed.emit()
+func _on_stage_pressed() -> void: cycle_stage_pressed.emit()
+func _on_fight_pressed() -> void: fight_pressed.emit()
+func _on_pass_turn_pressed() -> void: pass_turn_pressed.emit()
+func _on_ability_pressed() -> void: ability_pressed.emit()
+func _on_transform_choice_selected(troop_id: String) -> void: transform_choice_selected.emit(troop_id)

@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://d3ymujunnwhxt" path="res://ui/hud/hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://synergies/synergy_tracker/synergy_tracker.tscn" id="6_synergy"]
 [ext_resource type="PackedScene" path="res://stages/stage/stage.tscn" id="7_stage"]
-[ext_resource type="PackedScene" path="res://combat/combat_controller/combat_controller.tscn" id="8_combat"]
+[ext_resource type="PackedScene" uid="uid://dyfviqfi2djtx" path="res://combat/combat_controller/combat_controller.tscn" id="8_combat"]
 [ext_resource type="PackedScene" path="res://audio/sfx_controller/sfx_controller.tscn" id="9_sfx"]
 [ext_resource type="Script" uid="uid://bnx01n05vbo6r" path="res://board/shop_phase_coordinator.gd" id="10_shop_flow"]
 [ext_resource type="PackedScene" path="res://board/components/shop_merge_service/shop_merge_service.tscn" id="11_merge"]

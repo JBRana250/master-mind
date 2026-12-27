@@ -13,14 +13,16 @@
 [ext_resource type="PackedScene" path="res://combat/components/combat_turn_presenter/combat_turn_presenter.tscn" id="11_turn_presenter"]
 [ext_resource type="PackedScene" path="res://combat/components/combat_ai_executor/combat_ai_executor.tscn" id="12_ai_executor"]
 [ext_resource type="PackedScene" path="res://combat/components/combat_event_bridge/combat_event_bridge.tscn" id="13_event_bridge"]
+[ext_resource type="PackedScene" path="res://combat/combat_controller/components/ability_resolver/ability_resolver.tscn" id="14_ability_resolver"]
 
-[node name="CombatController" type="Node" unique_id=875725481 node_paths=PackedStringArray("state_machine", "action_runner", "turn_presenter", "ai_executor", "event_bridge")]
+[node name="CombatController" type="Node" unique_id=875725481 node_paths=PackedStringArray("state_machine", "action_runner", "turn_presenter", "ai_executor", "event_bridge", "ability_resolver")]
 script = ExtResource("1_controller")
 state_machine = NodePath("Components/CombatStateMachine")
 action_runner = NodePath("Components/CombatActionRunner")
 turn_presenter = NodePath("Components/CombatTurnPresenter")
 ai_executor = NodePath("Components/CombatAIExecutor")
 event_bridge = NodePath("Components/CombatEventBridge")
+ability_resolver = NodePath("Components/AbilityResolver")
 
 [node name="Components" type="Node" parent="." unique_id=1540209750]
 
@@ -31,6 +33,8 @@ event_bridge = NodePath("Components/CombatEventBridge")
 [node name="CombatAIExecutor" parent="Components" unique_id=1936898538 instance=ExtResource("12_ai_executor")]
 
 [node name="CombatEventBridge" parent="Components" unique_id=2016256445 instance=ExtResource("13_event_bridge")]
+
+[node name="AbilityResolver" parent="Components" instance=ExtResource("14_ability_resolver")]
 
 [node name="CombatStateMachine" type="Node" parent="Components" unique_id=580061877]
 script = ExtResource("2_sm")

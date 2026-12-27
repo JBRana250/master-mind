@@ -48,7 +48,7 @@ func recompute(refill_hp: bool = _refill_hp_on_recompute) -> Array[Dictionary]:
 
 	var deployed_player := board.occupancy.get_player_units()
 	var synergy_defs := _load_synergy_defs()
-	var result := SynergyCalculator.evaluate(deployed_player, synergy_defs)
+	var result := SynergyEvaluator.evaluate(deployed_player, synergy_defs)
 	_latest_modifiers = result["modifiers"]
 	_latest_snapshot = result["snapshot"]
 

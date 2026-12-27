@@ -1,117 +1,97 @@
 class_name EnemyAI
 extends RefCounted
-## Pure deterministic tactical evaluator shared by enemy AI and optional player auto-play.
-## Prioritizes lethal captures, then valuable low-HP targets, then advancing toward the nearest opponent.
+## Pure deterministic action selector shared by enemy AI and optional player auto-play.
+## Delegates candidate scoring to AITargetScorer and spatial queries to AbilityTargetFinder.
 
 
 static func choose_action(
 	unit: BaseUnit,
 	origin: Vector2i,
 	stage_type: String,
-	player_units: Array[BaseUnit],
+	opponents: Array[BaseUnit],
 	is_in_bounds: Callable,
 	get_unit_at: Callable,
-	is_tile_reserved: Callable = Callable()
+	is_tile_reserved: Callable = Callable(),
+	all_units: Array[BaseUnit] = []
 ) -> Dictionary:
 	var fallback := {"action": &"wait", "target_tile": origin}
-	if unit == null or not is_instance_valid(unit):
+	if unit == null or not is_instance_valid(unit) or unit.stats_component == null:
 		return fallback
 
 	var actions := MoveRuleEvaluator.evaluate(
-		origin,
-		unit.team,
-		unit.is_player(),
-		unit.get_movement_def(),
-		is_in_bounds,
-		get_unit_at,
-		is_tile_reserved
+		origin, unit.team, unit.is_player(), unit.get_movement_def(),
+		is_in_bounds, get_unit_at, is_tile_reserved
 	)
-	var captures: Array[Vector2i] = actions["captures"]
 	var moves: Array[Vector2i] = actions["moves"]
+	var captures: Array[Vector2i] = actions["captures"]
 
-	if not captures.is_empty():
-		var best_capture := _pick_best_capture(unit, captures, stage_type, get_unit_at)
-		return {"action": &"attack", "target_tile": best_capture}
+	# 1. Healer archetype: prioritize lowest HP% injured ally in range, then buff allies.
+	if unit.stats_component.is_healer():
+		var heal_tiles := AbilityTargetFinder.get_heal_targets(unit, origin, is_in_bounds, get_unit_at)
+		var best_heal := AITargetScorer.pick_lowest_hp_ratio_ally(heal_tiles, get_unit_at)
+		if best_heal != Vector2i(-1, -1):
+			return {"action": &"heal", "target_tile": best_heal}
+		var buff_pick := _pick_effect_action(unit, "buff_ally_agility", origin, all_units, is_in_bounds, get_unit_at, is_tile_reserved)
+		if not buff_pick.is_empty():
+			return buff_pick
+
+	# 2. Multi-target attack replacement when minimum valid targets are met.
+	var multi_info := AbilityTargetFinder.get_multi_target_attack_info(unit, origin, is_in_bounds, get_unit_at, is_tile_reserved)
+	if not multi_info.is_empty():
+		var multi_tiles: Array[Vector2i] = []
+		var raw_multi: Variant = multi_info.get("tiles", [])
+		if raw_multi is Array:
+			multi_tiles.assign(raw_multi)
+		return {"action": &"multi_target_attack", "ability_id": str(multi_info["id"]), "target_tile": multi_tiles[0], "target_tiles": multi_tiles}
+
+	# 3. Guarded ally-sacrifice (never sacrifices a 3★ carry or healthy death-penalty unit).
+	var sac_pick := _pick_effect_action(unit, "sacrifice_ally", origin, all_units, is_in_bounds, get_unit_at, is_tile_reserved)
+	if not sac_pick.is_empty():
+		return sac_pick
+
+	# 4. Standard lethal/high-value capture.
+	if not captures.is_empty() and not unit.stats_component.is_healer():
+		return {"action": &"attack", "target_tile": AITargetScorer.pick_best_capture(unit, captures, stage_type, get_unit_at)}
+
+	# 5. Swap-with-ally when no capture is available and an ally is wounded.
+	var swap_pick := _pick_effect_action(unit, "swap_ally", origin, all_units, is_in_bounds, get_unit_at, is_tile_reserved)
+	if not swap_pick.is_empty():
+		return swap_pick
 
 	if not moves.is_empty():
-		var best_move := _pick_best_move(origin, moves, player_units, unit.is_player())
-		return {"action": &"move", "target_tile": best_move}
+		return {"action": &"move", "target_tile": AITargetScorer.pick_best_move(origin, moves, opponents, unit.is_player())}
 
 	return fallback
 
 
-static func _pick_best_capture(
-	attacker: BaseUnit,
-	captures: Array[Vector2i],
-	stage_type: String,
-	get_unit_at: Callable
-) -> Vector2i:
-	var best_tile := captures[0]
-	var best_score := -999999.0
-	var prioritize_threat := stage_type == "elite" or stage_type == "boss"
-
-	for tile in captures:
-		var target := get_unit_at.call(tile) as BaseUnit
-		if target == null or target.stats_component == null:
-			continue
-		var dmg := DamageCalculator.calculate_damage(attacker, target)
-		var target_hp := target.stats_component.hp
-		var target_atk := target.stats_component.attack
-		var is_lethal := dmg >= target_hp
-
-		var score := 0.0
-		if is_lethal:
-			score += 10000.0
-		# Prefer finishing wounded targets; elite/boss AI also weights high-ATK threats.
-		score += float(1000 - target_hp)
-		if prioritize_threat:
-			score += float(target_atk) * 8.0
-		else:
-			score += float(target_atk) * 2.0
-		# Deterministic tie-break favoring lower row/column.
-		score -= float(tile.y) * 0.1 + float(tile.x) * 0.01
-
-		if score > best_score:
-			best_score = score
-			best_tile = tile
-	return best_tile
-
-
-static func _pick_best_move(
+static func _pick_effect_action(
+	unit: BaseUnit,
+	effect: String,
 	origin: Vector2i,
-	moves: Array[Vector2i],
-	player_units: Array[BaseUnit],
-	is_player: bool
-) -> Vector2i:
-	var best_tile := moves[0]
-	var best_score := -999999.0
-
-	for tile in moves:
-		var nearest_dist := _distance_to_nearest_player(tile, player_units)
-		var score := -float(nearest_dist) * 100.0
-		# Slight preference for advancing toward the opposing side.
-		var advances_toward_opponent := tile.y > origin.y if is_player else tile.y < origin.y
-		if advances_toward_opponent:
-			score += 10.0
-		# Prefer central columns for board presence.
-		score -= absf(float(tile.x) - 3.5) * 1.5
-		# Deterministic tie-break.
-		score -= float(tile.y) * 0.1 + float(tile.x) * 0.01
-
-		if score > best_score:
-			best_score = score
-			best_tile = tile
-	return best_tile
-
-
-static func _distance_to_nearest_player(tile: Vector2i, player_units: Array[BaseUnit]) -> int:
-	var min_dist := 999
-	for target in player_units:
-		if target == null or not is_instance_valid(target):
-			continue
-		if target.stats_component != null and not target.stats_component.is_alive():
-			continue
-		var dist := absi(tile.x - target.grid_pos.x) + absi(tile.y - target.grid_pos.y)
-		if dist < min_dist:
-			min_dist = dist
-	return min_dist
+	all_units: Array[BaseUnit],
+	is_in_bounds: Callable,
+	get_unit_at: Callable,
+	is_tile_reserved: Callable
+) -> Dictionary:
+	var entry := unit.stats_component.get_ability_by_effect(effect)
+	if entry.is_empty():
+		return {}
+	var ab_id := str(entry["id"])
+	var def: Dictionary = entry["def"]
+	var tiles := AbilityTargetFinder.get_active_ability_targets(unit, ab_id, origin, all_units, is_in_bounds, get_unit_at)
+	if tiles.is_empty():
+		return {}
+	match effect:
+		"buff_ally_agility":
+			var best_ally := AITargetScorer.pick_best_buff_ally(tiles, get_unit_at)
+			if best_ally != null:
+				return {"action": &"active_ability", "ability_id": ab_id, "target_tile": best_ally.grid_pos, "target_unit": best_ally}
+		"sacrifice_ally":
+			var safe_target := AITargetScorer.pick_safe_sacrifice(unit, def, tiles, is_in_bounds, get_unit_at, is_tile_reserved)
+			if safe_target != null:
+				return {"action": &"active_ability", "ability_id": ab_id, "target_tile": safe_target.grid_pos, "target_unit": safe_target}
+		"swap_ally":
+			var wounded_tile := AITargetScorer.pick_lowest_hp_ratio_ally(tiles, get_unit_at, 0.75)
+			if wounded_tile != Vector2i(-1, -1):
+				return {"action": &"active_ability", "ability_id": ab_id, "target_tile": wounded_tile, "target_unit": get_unit_at.call(wounded_tile)}
+	return {}

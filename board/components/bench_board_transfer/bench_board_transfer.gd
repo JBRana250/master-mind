@@ -1,7 +1,7 @@
 class_name BenchBoardTransfer
 extends Node
-## Extracted ShopPhaseCoordinator component managing bench selection,
-## bench ↔ board deployment/swapping, bench reordering, and board unit repositioning.
+## Extracted ShopPhaseCoordinator component managing bench selection and routing
+## bench <-> board activations. Occupancy transfer math lives in UnitTransferOps.
 
 signal status_reported(message: String)
 signal roster_changed()
@@ -32,20 +32,25 @@ func handle_bench_slot_activated(slot_index: int) -> void:
 	var clicked_unit := _bench.occupancy.get_unit_at(slot_index)
 	var selected_board_unit := _board.selection_controller.get_selected_unit()
 
-	# Case 1: A player unit on the board is selected → move it to bench (or swap).
 	if selected_board_unit != null and selected_board_unit.is_player():
-		_move_or_swap_board_to_bench(selected_board_unit, slot_index)
+		var msg := UnitTransferOps.move_or_swap_to_bench(_board, _bench, _bench_units_root, selected_board_unit, slot_index)
+		if not msg.is_empty():
+			status_reported.emit(msg)
+			roster_changed.emit()
 		return
 
-	# Case 2: Another bench slot is already selected → move or swap within bench.
 	if _selected_bench_slot != -1:
 		if _selected_bench_slot == slot_index:
 			clear_bench_selection()
 			return
-		_move_or_swap_bench_slots(_selected_bench_slot, slot_index)
+		var bench_msg := UnitTransferOps.move_or_swap_bench(_bench, _selected_bench_slot, slot_index)
+		if not bench_msg.is_empty():
+			status_reported.emit(bench_msg)
+		clear_bench_selection()
+		if not bench_msg.is_empty():
+			roster_changed.emit()
 		return
 
-	# Case 3: Select occupied bench slot.
 	if clicked_unit != null:
 		_select_bench_slot(slot_index)
 	else:
@@ -59,19 +64,22 @@ func intercept_board_tile_activation(tile: Vector2i) -> bool:
 	if tile_node == null:
 		return false
 
-	# Bench unit selected → deploy to empty deployment tile or swap with player unit there.
 	if _selected_bench_slot != -1:
-		var bench_unit := _bench.occupancy.get_unit_at(_selected_bench_slot)
-		if bench_unit == null:
+		if _bench.occupancy.get_unit_at(_selected_bench_slot) == null:
 			clear_bench_selection()
 			return false
 		if not tile_node.is_deployment_tile:
 			status_reported.emit("Deploy only on player deployment tiles (rows 0–3).")
 			return true
-		_deploy_or_swap_bench_to_board(_selected_bench_slot, tile)
+		var res := UnitTransferOps.deploy_or_swap_to_board(_board, _bench, _bench_units_root, _selected_bench_slot, tile)
+		if not str(res.get("message", "")).is_empty():
+			status_reported.emit(str(res["message"]))
+		if bool(res.get("clear_selection", false)):
+			clear_bench_selection()
+		if bool(res.get("changed", false)):
+			roster_changed.emit()
 		return true
 
-	# Out of combat, a selected player unit moves or swaps within the deployment zone.
 	var selected := _board.selection_controller.get_selected_unit()
 	if selected != null and selected.is_player() and tile_node.is_deployment_tile:
 		var occupant := _board.occupancy.get_unit_at(tile)
@@ -81,85 +89,7 @@ func intercept_board_tile_activation(tile: Vector2i) -> bool:
 		if occupant != selected and occupant.is_player():
 			_swap_board_units(selected, occupant)
 			return true
-
 	return false
-
-
-func _deploy_or_swap_bench_to_board(slot_index: int, tile: Vector2i) -> void:
-	var occupant := _board.occupancy.get_unit_at(tile)
-	if occupant == null and _board.occupancy.get_player_unit_count() >= _board.max_board_units:
-		status_reported.emit("Board is full! Move a unit to the bench first.")
-		return
-
-	var bench_unit := _bench.occupancy.remove_unit_at(slot_index)
-	if bench_unit == null:
-		clear_bench_selection()
-		return
-
-	if occupant != null and occupant.is_player():
-		_board.occupancy.unregister_unit(occupant)
-		_reparent_unit(occupant, _bench_units_root)
-		_bench.occupancy.place_unit(occupant, slot_index)
-		_reparent_unit(bench_unit, _board.units_root)
-		_board.occupancy.register_unit(bench_unit, tile, true)
-		status_reported.emit("Swapped %s ↔ %s at (%d,%d)." % [
-			bench_unit.troop_id.capitalize(),
-			occupant.troop_id.capitalize(),
-			tile.x,
-			tile.y,
-		])
-	elif occupant == null:
-		_reparent_unit(bench_unit, _board.units_root)
-		_board.occupancy.register_unit(bench_unit, tile, true)
-		status_reported.emit("Deployed %s to (%d,%d)." % [bench_unit.troop_id.capitalize(), tile.x, tile.y])
-	else:
-		# Enemy occupied tile (recover safely).
-		_bench.occupancy.place_unit(bench_unit, slot_index)
-		status_reported.emit("Tile (%d,%d) is occupied by an enemy." % [tile.x, tile.y])
-
-	clear_bench_selection()
-	roster_changed.emit()
-
-
-func _move_or_swap_board_to_bench(board_unit: BaseUnit, slot_index: int) -> void:
-	var tile = _board.occupancy.get_unit_tile(board_unit)
-	if not (tile is Vector2i):
-		return
-	_board.deselect_current()
-
-	var bench_unit := _bench.occupancy.remove_unit_at(slot_index)
-	_board.occupancy.unregister_unit(board_unit)
-	_reparent_unit(board_unit, _bench_units_root)
-	_bench.occupancy.place_unit(board_unit, slot_index)
-
-	if bench_unit != null:
-		_reparent_unit(bench_unit, _board.units_root)
-		_board.occupancy.register_unit(bench_unit, tile, true)
-		status_reported.emit("Swapped %s (board) ↔ %s (B%d)." % [
-			board_unit.troop_id.capitalize(),
-			bench_unit.troop_id.capitalize(),
-			slot_index + 1,
-		])
-	else:
-		status_reported.emit("Moved %s to bench B%d." % [board_unit.troop_id.capitalize(), slot_index + 1])
-
-	roster_changed.emit()
-
-
-func _move_or_swap_bench_slots(from_slot: int, to_slot: int) -> void:
-	var from_unit := _bench.occupancy.remove_unit_at(from_slot)
-	if from_unit == null:
-		clear_bench_selection()
-		return
-	var to_unit := _bench.occupancy.remove_unit_at(to_slot)
-	_bench.occupancy.place_unit(from_unit, to_slot)
-	if to_unit != null:
-		_bench.occupancy.place_unit(to_unit, from_slot)
-		status_reported.emit("Swapped bench B%d ↔ B%d." % [from_slot + 1, to_slot + 1])
-	else:
-		status_reported.emit("Moved %s to B%d." % [from_unit.troop_id.capitalize(), to_slot + 1])
-	clear_bench_selection()
-	roster_changed.emit()
 
 
 func _move_board_unit_to_tile(unit: BaseUnit, tile: Vector2i) -> void:
@@ -194,16 +124,5 @@ func _select_bench_slot(slot_index: int) -> void:
 	var unit := _bench.occupancy.get_unit_at(slot_index)
 	if unit != null:
 		status_reported.emit("Selected %s %s (B%d) — click deployment tile to place/swap." % [
-			unit.troop_id.capitalize(),
-			"★".repeat(unit.star),
-			slot_index + 1,
+			unit.troop_id.capitalize(), "★".repeat(unit.star), slot_index + 1,
 		])
-
-
-func _reparent_unit(unit: BaseUnit, target_parent: Node3D) -> void:
-	if unit == null or target_parent == null:
-		return
-	if unit.get_parent() != target_parent:
-		if unit.get_parent() != null:
-			unit.get_parent().remove_child(unit)
-		target_parent.add_child(unit)

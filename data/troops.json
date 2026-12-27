@@ -3,14 +3,18 @@
 		{
 			"id": "pawn",
 			"name": "Pawn",
+			"rarity": "common",
 			"cost": 1,
+			"archetype": "attacker",
+			"is_summon": false,
 			"tags": [
-				"vanguard",
-				"fortress"
+				"kingdom",
+				"vanguard"
 			],
 			"stats": {
-				"hp": 3,
+				"hp": 4,
 				"attack": 1,
+				"defense": 2,
 				"agility": 4
 			},
 			"movement": {
@@ -31,19 +35,56 @@
 						1
 					]
 				]
+			},
+			"abilities": {
+				"promotion": {
+					"name": "Promotion",
+					"type": "passive",
+					"effect": "transform",
+					"trigger": "reach_back_rank",
+					"preserve_star": true,
+					"preserve_hp_ratio": false,
+					"star_targets": {
+						"1": [
+							"knight",
+							"bishop"
+						],
+						"2": [
+							"knight",
+							"bishop",
+							"rook"
+						],
+						"3": [
+							"knight",
+							"bishop",
+							"rook",
+							"queen"
+						]
+					},
+					"default_target": "knight",
+					"queue_surge_advance": [
+						2,
+						3,
+						4
+					]
+				}
 			}
 		},
 		{
 			"id": "knight",
 			"name": "Knight",
+			"rarity": "uncommon",
 			"cost": 2,
+			"archetype": "attacker",
+			"is_summon": false,
 			"tags": [
-				"vanguard",
-				"mobile"
+				"kingdom",
+				"skirmisher"
 			],
 			"stats": {
-				"hp": 4,
+				"hp": 5,
 				"attack": 2,
+				"defense": 2,
 				"agility": 7
 			},
 			"movement": {
@@ -82,19 +123,38 @@
 						2
 					]
 				]
+			},
+			"abilities": {
+				"fork": {
+					"name": "Fork",
+					"type": "active",
+					"effect": "multi_target_attack",
+					"trigger": "replaces_basic_attack",
+					"cooldown": 0,
+					"min_targets": 2,
+					"damage_ratio": [
+						0.9,
+						1.0,
+						1.15
+					]
+				}
 			}
 		},
 		{
 			"id": "bishop",
 			"name": "Bishop",
+			"rarity": "uncommon",
 			"cost": 2,
+			"archetype": "attacker",
+			"is_summon": false,
 			"tags": [
-				"royal",
-				"mobile"
+				"kingdom",
+				"disrupter"
 			],
 			"stats": {
-				"hp": 3,
-				"attack": 1,
+				"hp": 4,
+				"attack": 2,
+				"defense": 1,
 				"agility": 6
 			},
 			"movement": {
@@ -118,19 +178,64 @@
 					]
 				],
 				"max_distance": 7
+			},
+			"abilities": {
+				"pin": {
+					"name": "Pin",
+					"type": "passive",
+					"effect": "ray_debuff_aura",
+					"trigger": "ray_aura",
+					"ray_directions": [
+						[
+							1,
+							1
+						],
+						[
+							-1,
+							1
+						],
+						[
+							1,
+							-1
+						],
+						[
+							-1,
+							-1
+						]
+					],
+					"max_distance": 7,
+					"block_on_ally": true,
+					"target_team": "enemy",
+					"debuff_stat": "agility",
+					"agi_penalty_base": [
+						1,
+						2,
+						3
+					],
+					"agi_penalty_per_diff": [
+						1,
+						1,
+						2
+					],
+					"min_agi": 1
+				}
 			}
 		},
 		{
 			"id": "rook",
 			"name": "Rook",
+			"rarity": "rare",
 			"cost": 3,
+			"archetype": "attacker",
+			"is_summon": false,
 			"tags": [
-				"royal",
-				"fortress"
+				"kingdom",
+				"guardian"
 			],
 			"stats": {
-				"hp": 4,
+				"hp": 6,
 				"attack": 2,
+				"defense": 3,
 				"agility": 3
 			},
 			"movement": {
@@ -154,6 +259,281 @@
 					]
 				],
 				"max_distance": 7
+			},
+			"abilities": {
+				"castling": {
+					"name": "Castling",
+					"type": "active",
+					"effects": [
+						{
+							"type": "swap_ally"
+						},
+						{
+							"type": "apply_shield",
+							"targets": "both",
+							"amount": [
+								2,
+								3,
+								4
+							]
+						}
+					],
+					"target_team": "ally",
+					"allow_cross_faction": true,
+					"line_of_sight": true,
+					"ray_directions": [
+						[
+							1,
+							0
+						],
+						[
+							-1,
+							0
+						],
+						[
+							0,
+							1
+						],
+						[
+							0,
+							-1
+						]
+					],
+					"max_distance": 7,
+					"cooldown": 3,
+					"costs_only_caster_turn": true,
+					"allowed_while_pinned": true
+				}
+			}
+		},
+		{
+			"id": "king",
+			"name": "King",
+			"rarity": "epic",
+			"cost": 4,
+			"archetype": "healer",
+			"basic_attack_mode": "heal_ally",
+			"allow_cross_faction": true,
+			"allow_self_heal": false,
+			"is_summon": false,
+			"tags": [
+				"kingdom",
+				"enchanter",
+				"royal"
+			],
+			"stats": {
+				"hp": 6,
+				"attack": 2,
+				"defense": 2,
+				"agility": 5
+			},
+			"movement": {
+				"type": "step",
+				"offsets": [
+					[
+						-1,
+						-1
+					],
+					[
+						0,
+						-1
+					],
+					[
+						1,
+						-1
+					],
+					[
+						-1,
+						0
+					],
+					[
+						1,
+						0
+					],
+					[
+						-1,
+						1
+					],
+					[
+						0,
+						1
+					],
+					[
+						1,
+						1
+					]
+				]
+			},
+			"abilities": {
+				"crown_authority": {
+					"name": "Crown Authority",
+					"type": "passive",
+					"effect": "team_damage_aura",
+					"trigger": "aura_and_death_penalty",
+					"allow_cross_faction": true,
+					"damage_up_bonus": [
+						0.2,
+						0.3,
+						0.4
+					],
+					"death_queue_delay": [
+						2,
+						2,
+						2
+					],
+					"death_wipe_shield": true,
+					"ai_protect_death_penalty": true
+				},
+				"royal_decree": {
+					"name": "Royal Decree",
+					"type": "active",
+					"effect": "buff_ally_agility",
+					"target_team": "ally",
+					"allow_cross_faction": true,
+					"allow_self": false,
+					"cooldown": 2,
+					"agility_bonus": [
+						2,
+						3,
+						4
+					],
+					"duration_turns": [
+						2,
+						2,
+						3
+					]
+				}
+			}
+		},
+		{
+			"id": "queen",
+			"name": "Queen",
+			"rarity": "legendary",
+			"cost": 5,
+			"archetype": "attacker",
+			"is_summon": false,
+			"tags": [
+				"kingdom",
+				"executioner",
+				"royal"
+			],
+			"stats": {
+				"hp": 7,
+				"attack": 3,
+				"defense": 2,
+				"agility": 8
+			},
+			"movement": {
+				"type": "slide",
+				"directions": [
+					[
+						1,
+						0
+					],
+					[
+						-1,
+						0
+					],
+					[
+						0,
+						1
+					],
+					[
+						0,
+						-1
+					],
+					[
+						1,
+						1
+					],
+					[
+						-1,
+						1
+					],
+					[
+						1,
+						-1
+					],
+					[
+						-1,
+						-1
+					]
+				],
+				"max_distance": 7
+			},
+			"abilities": {
+				"dominion": {
+					"name": "Dominion",
+					"type": "passive",
+					"trigger": "any_ally_death",
+					"allow_cross_faction": true,
+					"include_summons": true,
+					"trigger_on_self_death": true,
+					"short_circuit_team_wipe": true,
+					"effects": [
+						{
+							"type": "surge",
+							"amount": [
+								1,
+								2,
+								4
+							],
+							"self_death_amount": [
+								1,
+								2,
+								3
+							],
+							"targets": "self",
+							"self_death_targets": "allies",
+							"summon_scale": 1.0
+						},
+						{
+							"type": "refund_cooldown",
+							"amount": [
+								1,
+								2,
+								4
+							],
+							"skip_on_self_death": true,
+							"summon_scale": 1.0
+						},
+						{
+							"type": "buff_attack",
+							"amount": [
+								0.12,
+								0.27,
+								0.48
+							],
+							"skip_on_self_death": true,
+							"summon_scale": 1.0
+						}
+					]
+				},
+				"queens_gambit": {
+					"name": "Queen's Gambit",
+					"type": "active",
+					"effects": [
+						{
+							"type": "sacrifice_ally"
+						},
+						{
+							"type": "surge",
+							"amount": [
+								3,
+								4,
+								5
+							]
+						}
+					],
+					"target_team": "ally",
+					"allow_cross_faction": true,
+					"allow_self": false,
+					"cooldown": 3,
+					"ai_max_sacrifice_star": 2,
+					"ai_max_sacrifice_cost": 2,
+					"ai_low_hp_ratio": 0.45,
+					"ai_protect_death_penalty": true
+				}
 			}
 		}
 	]

@@ -5,7 +5,7 @@ extends Node
 
 signal action_animation_done()
 signal damage_resolved(attacker: BaseUnit, defender: BaseUnit, amount: int, remaining_hp: int)
-signal unit_defeated(unit: BaseUnit, tile: Vector2i)
+signal unit_defeated(unit: BaseUnit, tile: Vector2i, killer: BaseUnit, is_summon: bool)
 signal status_reported(message: String)
 
 var _board: Board = null
@@ -67,12 +67,12 @@ func resolve_action(attacker: BaseUnit, action_type: StringName, target_tile: Ve
 	damage_resolved.emit(attacker, defender, dmg, hp_after)
 
 	if bool(result["defeated"]):
+		var is_summon := defender.stats_component.is_summon if defender.stats_component != null else false
 		if _queue != null:
 			_queue.remove_unit(defender)
 		_board.occupancy.unregister_unit(defender)
-		if not (defender in _defeated_nodes):
-			_defeated_nodes.append(defender)
-		unit_defeated.emit(defender, target_tile)
+		track_defeated_node(defender)
+		unit_defeated.emit(defender, target_tile, attacker, is_summon)
 		status_reported.emit("%s hit %s for %d — DEFEATED!" % [format_unit(attacker), format_unit(defender), dmg])
 	else:
 		status_reported.emit("%s hit %s for %d (%d HP left)." % [format_unit(attacker), format_unit(defender), dmg, hp_after])
@@ -85,6 +85,11 @@ func clear_waiter() -> void:
 		if _waiting_unit.move_completed.is_connected(_on_unit_action_done):
 			_waiting_unit.move_completed.disconnect(_on_unit_action_done)
 	_waiting_unit = null
+
+
+func track_defeated_node(unit: BaseUnit) -> void:
+	if unit != null and not (unit in _defeated_nodes):
+		_defeated_nodes.append(unit)
 
 
 func clear_defeated_list() -> void:

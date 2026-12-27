@@ -10,6 +10,9 @@ var auto_play_enabled: bool = false
 var active_unit: BaseUnit = null
 var legal_moves: Array[Vector2i] = []
 var legal_captures: Array[Vector2i] = []
+var legal_heals: Array[Vector2i] = []
+var legal_abilities: Array[Vector2i] = []
+var pending_ability: StringName = &""
 
 
 func configure_stage(stage_def: Dictionary) -> void:
@@ -46,6 +49,9 @@ func clear_turn_actions() -> void:
 	active_unit = null
 	legal_moves.clear()
 	legal_captures.clear()
+	legal_heals.clear()
+	legal_abilities.clear()
+	pending_ability = &""
 
 
 func reset() -> void:
