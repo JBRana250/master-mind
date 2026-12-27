@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://be3sk7hbsp82f" path="res://ui/turn_queue/turn_queue_strip.tscn" id="2_e0nub"]
 [ext_resource type="PackedScene" uid="uid://b2whk4efbri48" path="res://ui/debug_panel/debug_panel.tscn" id="3_w75iv"]
 [ext_resource type="PackedScene" path="res://ui/transform_choice_dialog/transform_choice_dialog.tscn" id="4_tcdlg"]
+[ext_resource type="PackedScene" path="res://ui/action_panel/action_panel.tscn" id="5_actpnl"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar"]
 bg_color = Color(0.07, 0.09, 0.14, 0.9)
@@ -29,7 +30,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "ability_button", "synergy_badges_root", "turn_queue_strip", "transform_choice_dialog")]
+[node name="Hud" type="Control" unique_id=1361207220 node_paths=PackedStringArray("phase_label", "gold_label", "auto_button", "speed_1x_button", "speed_2x_button", "speed_4x_button", "speed_8x_button", "stage_label", "fight_button", "pass_turn_button", "ability_button", "synergy_badges_root", "turn_queue_strip", "transform_choice_dialog", "action_panel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,6 +53,7 @@ ability_button = NodePath("VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRo
 synergy_badges_root = NodePath("VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges")
 turn_queue_strip = NodePath("VBoxContainer/TurnQueueStrip")
 transform_choice_dialog = NodePath("TransformChoiceDialog")
+action_panel = NodePath("TacticalActionPanel")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=906015558]
 layout_mode = 1
@@ -290,6 +292,10 @@ offset_bottom = 84.0
 grow_horizontal = 2
 grow_vertical = 2
 enabled = true
+
+[node name="TacticalActionPanel" parent="." instance=ExtResource("5_actpnl")]
+visible = false
+layout_mode = 1
 
 [node name="TransformChoiceDialog" parent="." instance=ExtResource("4_tcdlg")]
 visible = false

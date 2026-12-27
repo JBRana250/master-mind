@@ -18,6 +18,7 @@ func begin_player_turn(unit: BaseUnit) -> void:
 		return
 	_session.active_unit = unit
 	_session.pending_ability = &""
+	_session.action_mode = &"combined"
 	var origin := _get_unit_tile(unit)
 	var actions := MoveRuleEvaluator.evaluate(
 		origin, unit.team, unit.is_player(), unit.get_movement_def(),
@@ -36,11 +37,7 @@ func begin_player_turn(unit: BaseUnit) -> void:
 	_session.legal_abilities.clear()
 
 	unit.select()
-	if _board.highlighter != null:
-		_board.highlighter.set_legal_actions(
-			_session.legal_moves, _session.legal_captures, origin,
-			_session.legal_heals, _session.legal_abilities
-		)
+	apply_action_mode_highlights(&"combined")
 	var agility := unit.stats_component.agility if unit.stats_component != null else 0
 	var pin_tag := " [PINNED]" if (unit.stats_component != null and unit.stats_component.status.is_pinned()) else ""
 	var multi_info := AbilityTargetFinder.get_multi_target_attack_info(unit, origin, _board.occupancy.is_in_bounds, _board.occupancy.get_unit_at, _board.occupancy.is_tile_reserved)
@@ -50,8 +47,26 @@ func begin_player_turn(unit: BaseUnit) -> void:
 		extra = " (%s ready!)" % str(m_def.get("name", str(multi_info["id"]).capitalize())).to_upper()
 	elif not _session.legal_heals.is_empty():
 		extra = " (Heal allies in teal)"
-	var prompt := "is blocked — click Pass Turn." if (_session.legal_moves.is_empty() and _session.legal_captures.is_empty() and _session.legal_heals.is_empty()) else ("— pick action%s or Pass Turn." % extra)
+	var prompt := "is blocked — Pass Turn." if (_session.legal_moves.is_empty() and _session.legal_captures.is_empty() and _session.legal_heals.is_empty()) else ("— pick action%s or Pass." % extra)
 	status_emitted.emit("Your turn: %s (AGI %d)%s %s" % [CombatActionRunner.format_unit(unit), agility, pin_tag, prompt])
+
+
+func apply_action_mode_highlights(mode: StringName) -> void:
+	if _board == null or _board.highlighter == null or _session == null or _session.active_unit == null:
+		return
+	_session.action_mode = mode
+	var origin := _get_unit_tile(_session.active_unit)
+	var empty: Array[Vector2i] = []
+	match mode:
+		&"move":
+			_board.highlighter.set_legal_actions(_session.legal_moves, empty, origin, empty, empty)
+		&"attack":
+			_board.highlighter.set_legal_actions(empty, _session.legal_captures, origin, _session.legal_heals, empty)
+		&"active":
+			_board.highlighter.set_legal_actions(empty, empty, origin, empty, _session.legal_abilities)
+		_:
+			_session.action_mode = &"combined"
+			_board.highlighter.set_legal_actions(_session.legal_moves, _session.legal_captures, origin, _session.legal_heals, empty)
 
 
 func show_ability_targets(ability_id: StringName, tiles: Array[Vector2i]) -> void:
@@ -59,11 +74,7 @@ func show_ability_targets(ability_id: StringName, tiles: Array[Vector2i]) -> voi
 		return
 	_session.pending_ability = ability_id
 	_session.legal_abilities = tiles.duplicate()
-	if _board.highlighter != null:
-		_board.highlighter.set_legal_actions(
-			_session.legal_moves, _session.legal_captures,
-			_get_unit_tile(_session.active_unit), _session.legal_heals, _session.legal_abilities
-		)
+	apply_action_mode_highlights(&"active")
 
 
 func begin_enemy_turn(unit: BaseUnit) -> void:
@@ -89,6 +100,7 @@ func end_turn_highlights() -> void:
 		_session.legal_heals.clear()
 		_session.legal_abilities.clear()
 		_session.pending_ability = &""
+		_session.action_mode = &"combined"
 		if _session.active_unit != null and is_instance_valid(_session.active_unit):
 			_session.active_unit.deselect()
 	if _board != null and _board.highlighter != null:
@@ -101,12 +113,10 @@ func restore_player_selection() -> void:
 	var unit := _session.active_unit
 	if unit == null or not is_instance_valid(unit):
 		return
+	_session.pending_ability = &""
+	_session.legal_abilities.clear()
 	unit.select()
-	if _board.highlighter != null:
-		_board.highlighter.set_legal_actions(
-			_session.legal_moves, _session.legal_captures, _get_unit_tile(unit),
-			_session.legal_heals, _session.legal_abilities
-		)
+	apply_action_mode_highlights(&"combined")
 
 
 func _get_unit_tile(unit: BaseUnit) -> Vector2i:

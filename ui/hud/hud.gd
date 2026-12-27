@@ -10,6 +10,10 @@ signal fight_pressed()
 signal pass_turn_pressed()
 signal ability_pressed()
 signal transform_choice_selected(troop_id: String)
+signal action_move_requested()
+signal action_attack_requested()
+signal action_active_requested()
+signal action_pass_requested()
 
 @export_group("Scene References")
 @export var phase_label: Label
@@ -26,6 +30,7 @@ signal transform_choice_selected(troop_id: String)
 @export var synergy_badges_root: VBoxContainer
 @export var turn_queue_strip: TurnQueueStrip
 @export var transform_choice_dialog: TransformChoiceDialog
+@export var action_panel: TacticalActionPanel
 
 const SPEED_VALUES: Array[float] = [1.0, 2.0, 4.0, 8.0]
 var _synergy_bar := HudSynergyBar.new()
@@ -49,6 +54,11 @@ func _ready() -> void:
 		ability_button.pressed.connect(_on_ability_pressed)
 	if transform_choice_dialog != null and not transform_choice_dialog.choice_selected.is_connected(_on_transform_choice_selected):
 		transform_choice_dialog.choice_selected.connect(_on_transform_choice_selected)
+	if action_panel != null:
+		if not action_panel.move_requested.is_connected(_on_action_move): action_panel.move_requested.connect(_on_action_move)
+		if not action_panel.attack_requested.is_connected(_on_action_attack): action_panel.attack_requested.connect(_on_action_attack)
+		if not action_panel.active_requested.is_connected(_on_action_active): action_panel.active_requested.connect(_on_action_active)
+		if not action_panel.pass_requested.is_connected(_on_action_pass): action_panel.pass_requested.connect(_on_action_pass)
 
 
 func set_phase_text(phase_name: String) -> void:
@@ -76,8 +86,8 @@ func set_combat_ui_state(phase_name: String, is_player_turn: bool, action_label:
 	var in_defeat := phase_name == "DEFEAT"
 	var in_result := phase_name == "RESULT" or in_victory or in_defeat
 	if pass_turn_button != null:
-		pass_turn_button.visible = in_combat and is_player_turn
-	if ability_button != null and not (in_combat and is_player_turn):
+		pass_turn_button.visible = in_combat and is_player_turn and action_panel == null
+	if ability_button != null and (action_panel != null or not (in_combat and is_player_turn)):
 		ability_button.visible = false
 	if auto_button != null:
 		auto_button.visible = in_combat
@@ -100,7 +110,8 @@ func set_synergies(snapshot: Array[Dictionary]) -> void:
 
 
 func set_active_ability_ui(info: Dictionary) -> void:
-	if ability_button == null:
+	if ability_button == null or action_panel != null:
+		if ability_button != null: ability_button.visible = false
 		return
 	if info.is_empty():
 		ability_button.visible = false
@@ -123,6 +134,21 @@ func hide_transform_choice() -> void:
 		transform_choice_dialog.hide_dialog()
 
 
+func show_tactical_action_panel(unit: BaseUnit, turn_number: int, state: Dictionary) -> void:
+	if action_panel != null:
+		action_panel.show_for_turn(unit, turn_number, state)
+
+
+func update_tactical_action_panel(state: Dictionary) -> void:
+	if action_panel != null:
+		action_panel.update_turn_state(state)
+
+
+func hide_tactical_action_panel() -> void:
+	if action_panel != null:
+		action_panel.hide_panel()
+
+
 func _resolve_fallback_nodes() -> void:
 	var row := ^"VBoxContainer/TopPanel/MarginContainer/VBox/SynergyRow/"
 	if phase_label == null: phase_label = get_node_or_null(^"VBoxContainer/TopPanel/MarginContainer/VBox/PhaseLabel") as Label
@@ -139,6 +165,7 @@ func _resolve_fallback_nodes() -> void:
 	if synergy_badges_root == null: synergy_badges_root = get_node_or_null(^"VBoxContainer/HBoxContainer/MarginContainer/SynergyBadges") as VBoxContainer
 	if turn_queue_strip == null: turn_queue_strip = get_node_or_null(^"VBoxContainer/TurnQueueStrip") as TurnQueueStrip
 	if transform_choice_dialog == null: transform_choice_dialog = get_node_or_null(^"TransformChoiceDialog") as TransformChoiceDialog
+	if action_panel == null: action_panel = get_node_or_null(^"TacticalActionPanel") as TacticalActionPanel
 
 
 func _on_auto_toggled(enabled: bool) -> void:
@@ -161,3 +188,7 @@ func _on_fight_pressed() -> void: fight_pressed.emit()
 func _on_pass_turn_pressed() -> void: pass_turn_pressed.emit()
 func _on_ability_pressed() -> void: ability_pressed.emit()
 func _on_transform_choice_selected(troop_id: String) -> void: transform_choice_selected.emit(troop_id)
+func _on_action_move() -> void: action_move_requested.emit()
+func _on_action_attack() -> void: action_attack_requested.emit()
+func _on_action_active() -> void: action_active_requested.emit()
+func _on_action_pass() -> void: action_pass_requested.emit()

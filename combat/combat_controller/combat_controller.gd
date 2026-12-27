@@ -4,6 +4,7 @@ extends Node
 ## Delegates wiring/validation to CombatControllerWiring and publishes events via CombatEventBridge.
 
 signal transform_choice_requested(ability_name: String, unit_label: String, choices: Array[String])
+signal action_mode_changed(mode: StringName)
 
 @export_group("Scene References")
 @export var state_machine: CombatStateMachine
@@ -16,7 +17,6 @@ signal transform_choice_requested(ability_name: String, unit_label: String, choi
 var board: Board
 var session := CombatSessionState.new()
 var queue := InitiativeQueue.new()
-
 var _context: CombatContext
 var _connected_selection_controller: BoardSelectionController
 var _wired: bool = false
@@ -89,28 +89,16 @@ func get_active_ability_info() -> Dictionary:
 	return CombatControllerWiring.build_active_ability_info(session.active_unit)
 
 
+func get_player_action_state() -> Dictionary:
+	return CombatControllerWiring.build_player_action_state(self)
+
+
+func set_action_mode(mode: StringName) -> bool:
+	return _wired and CombatControllerWiring.toggle_action_mode(self, mode)
+
+
 func toggle_active_ability_targeting() -> bool:
-	if not _wired or state_machine.current_state_name != &"PlayerTurn" or session.active_unit == null:
-		return false
-	var info := get_active_ability_info()
-	if info.is_empty() or not bool(info["ready"]):
-		return false
-	var ab_id: StringName = info["id"]
-	if session.pending_ability == ab_id:
-		session.pending_ability = &""
-		session.legal_abilities.clear()
-		turn_presenter.restore_player_selection()
-		return true
-	var tiles := AbilityTargetFinder.get_active_ability_targets(
-		session.active_unit, String(ab_id), _context.unit_tile(session.active_unit), _context.collect_units(),
-		board.occupancy.is_in_bounds, board.occupancy.get_unit_at, board.occupancy.get_unit_tile
-	)
-	if tiles.is_empty():
-		event_bridge.emit_status("No valid targets for %s." % str(info["name"]))
-		return false
-	turn_presenter.show_ability_targets(ab_id, tiles)
-	event_bridge.emit_status("Select a violet tile for %s." % str(info["name"]))
-	return true
+	return _wired and CombatControllerWiring.toggle_active_ability(self, _context)
 
 
 func execute_auto_player_action() -> void:
@@ -136,23 +124,25 @@ func handle_tile_activation(tile: Vector2i) -> bool:
 	if state_machine.current_state_name != &"PlayerTurn" or session.active_unit == null:
 		return true
 	var unit := session.active_unit
-	if session.pending_ability != &"" and tile in session.legal_abilities:
-		var target := board.occupancy.get_unit_at(tile)
-		if target != null and ability_resolver.execute_active_ability(unit, String(session.pending_ability), target):
-			_finish_instant_turn()
+	var mode := session.action_mode
+	if mode == &"active":
+		if session.pending_ability != &"" and tile in session.legal_abilities:
+			var target := board.occupancy.get_unit_at(tile)
+			if target != null and ability_resolver.execute_active_ability(unit, String(session.pending_ability), target):
+				_finish_instant_turn()
 		return true
-	if tile in session.legal_heals:
+	if (mode == &"combined" or mode == &"attack") and tile in session.legal_heals:
 		if ability_resolver.execute_heal(unit, tile):
 			_finish_instant_turn()
 		return true
-	if tile in session.legal_captures:
+	if (mode == &"combined" or mode == &"attack") and tile in session.legal_captures:
 		CombatControllerWiring.dispatch_capture(self, _context, unit, tile)
 		return true
-	if tile in session.legal_moves:
+	if (mode == &"combined" or mode == &"move") and tile in session.legal_moves:
 		if action_runner.dispatch_move(unit, tile):
 			state_machine.transition_to(&"ResolvingAction", {"action": &"move", "unit": unit, "target_tile": tile})
 		return true
-	event_bridge.emit_status("Choose a highlighted tile, Ability, or Pass Turn for %s." % CombatActionRunner.format_unit(unit))
+	event_bridge.emit_status("Choose a highlighted tile or action for %s." % CombatActionRunner.format_unit(unit))
 	return true
 
 
@@ -182,7 +172,9 @@ func _on_unit_defeated(d: BaseUnit, tile: Vector2i, k: BaseUnit, is_s: bool) -> 
 	if ability_resolver != null: ability_resolver.handle_unit_defeated(d, tile, k, is_s)
 
 func _on_board_tile_deselected() -> void:
-	if state_machine.current_state_name == &"PlayerTurn": turn_presenter.restore_player_selection()
+	if state_machine.current_state_name == &"PlayerTurn":
+		turn_presenter.restore_player_selection()
+		action_mode_changed.emit(&"combined")
 
 func resolve_transform_choice(troop_id: String) -> void:
 	if state_machine != null and state_machine.current_state_name == &"ResolvingAction" and state_machine.current_state != null:

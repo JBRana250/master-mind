@@ -1,0 +1,224 @@
+[gd_resource type="Theme" format=3 uid="uid://b7lb0f2dqqqc7"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.05, 0.07, 0.1, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.26, 0.31, 0.39, 0.78)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.31, 0.68, 0.61, 0.96)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.1, 0.13, 0.56)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.24, 0.3, 0.52)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_selected"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.19, 0.17, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.69, 0.36, 0.96)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.15, 0.19, 0.24, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.56, 0.61, 0.68, 0.88)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.1, 0.13, 0.17, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.34, 0.42, 0.78)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.38, 0.46, 0.82)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge_panel"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.36, 0.44, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gamepad_pill"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+bg_color = Color(0.14, 0.19, 0.25, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.65, 0.74, 0.88)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.16, 0.2, 0.26, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.46, 0.53, 0.62, 0.88)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_frame"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.13, 0.17, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.43, 0.52, 0.78)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_role_tag"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.14, 0.18, 0.24, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.49, 0.58, 0.72)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[resource]
+Label/colors/font_color = Color(0.9, 0.93, 0.96, 1)
+ProgressBar/styles/background = SubResource("StyleBoxFlat_hp_bg")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_hp_fill")
+TacticalActionButton/base_type = &"Button"
+TacticalActionButton/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+TacticalActionButton/styles/focus = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionButton/styles/hover = SubResource("StyleBoxFlat_btn_hover")
+TacticalActionButton/styles/normal = SubResource("StyleBoxFlat_btn_normal")
+TacticalActionButton/styles/pressed = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionButtonSelected/base_type = &"Button"
+TacticalActionButtonSelected/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
+TacticalActionButtonSelected/styles/focus = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionButtonSelected/styles/hover = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionButtonSelected/styles/normal = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionButtonSelected/styles/pressed = SubResource("StyleBoxFlat_btn_selected")
+TacticalActionPanelBox/base_type = &"PanelContainer"
+TacticalActionPanelBox/styles/panel = SubResource("StyleBoxFlat_panel")
+TacticalBadgeBox/base_type = &"PanelContainer"
+TacticalBadgeBox/styles/panel = SubResource("StyleBoxFlat_badge_panel")
+TacticalGamepadPill/base_type = &"PanelContainer"
+TacticalGamepadPill/styles/panel = SubResource("StyleBoxFlat_gamepad_pill")
+TacticalHeaderLabel/base_type = &"Label"
+TacticalHeaderLabel/colors/font_color = Color(0.84, 0.71, 0.42, 0.96)
+TacticalHeaderLabel/font_sizes/font_size = 11
+TacticalKeycap/base_type = &"PanelContainer"
+TacticalKeycap/styles/panel = SubResource("StyleBoxFlat_keycap")
+TacticalMutedLabel/base_type = &"Label"
+TacticalMutedLabel/colors/font_color = Color(0.62, 0.69, 0.77, 1)
+TacticalMutedLabel/font_sizes/font_size = 11
+TacticalPortraitFrame/base_type = &"PanelContainer"
+TacticalPortraitFrame/styles/panel = SubResource("StyleBoxFlat_portrait_frame")
+TacticalRoleBadge/base_type = &"PanelContainer"
+TacticalRoleBadge/styles/panel = SubResource("StyleBoxFlat_role_tag")
+TacticalShortcutLabel/base_type = &"Label"
+TacticalShortcutLabel/colors/font_color = Color(0.92, 0.94, 0.97, 1)
+TacticalShortcutLabel/font_sizes/font_size = 10
+TacticalStatLabel/base_type = &"Label"
+TacticalStatLabel/colors/font_color = Color(0.84, 0.74, 0.48, 1)
+TacticalStatLabel/font_sizes/font_size = 11
+TacticalTitleLabel/base_type = &"Label"
+TacticalTitleLabel/colors/font_color = Color(0.93, 0.95, 0.98, 1)
+TacticalTitleLabel/font_sizes/font_size = 13

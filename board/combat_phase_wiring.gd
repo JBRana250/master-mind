@@ -28,12 +28,19 @@ static func connect_signals(coord: CombatPhaseCoordinator, callbacks: Dictionary
 	_connect_once(coord.stage_manager.stage_changed, callbacks["stage_changed"])
 	if coord.combat_controller != null:
 		_connect_once(coord.combat_controller.transform_choice_requested, callbacks["transform_requested"])
+		_connect_once(coord.combat_controller.action_mode_changed, callbacks["action_mode_changed"])
+		if coord.combat_controller.state_machine != null:
+			_connect_once(coord.combat_controller.state_machine.state_changed, callbacks["combat_state_changed"])
 	if coord.hud != null:
 		_connect_once(coord.hud.fight_pressed, callbacks["fight_pressed"])
 		_connect_once(coord.hud.pass_turn_pressed, callbacks["pass_turn_pressed"])
 		_connect_once(coord.hud.ability_pressed, callbacks["ability_pressed"])
 		_connect_once(coord.hud.auto_play_toggled, callbacks["auto_play_toggled"])
 		_connect_once(coord.hud.transform_choice_selected, callbacks["transform_selected"])
+		_connect_once(coord.hud.action_move_requested, callbacks["action_move"])
+		_connect_once(coord.hud.action_attack_requested, callbacks["action_attack"])
+		_connect_once(coord.hud.action_active_requested, callbacks["action_active"])
+		_connect_once(coord.hud.action_pass_requested, callbacks["action_pass"])
 
 
 static func sync_prep_hud(coord: CombatPhaseCoordinator, show_next_status: bool) -> void:
@@ -42,6 +49,7 @@ static func sync_prep_hud(coord: CombatPhaseCoordinator, show_next_status: bool)
 	if coord.hud.turn_queue_strip != null:
 		coord.hud.turn_queue_strip.clear_queue()
 	coord.hud.hide_transform_choice()
+	coord.hud.hide_tactical_action_panel()
 	coord.hud.set_synergies(coord.synergy_tracker.get_snapshot())
 	coord.hud.set_stage_info(
 		coord.stage_manager.get_current_stage(),
@@ -60,3 +68,18 @@ static func sync_prep_hud(coord: CombatPhaseCoordinator, show_next_status: bool)
 static func _connect_once(sig: Signal, callback: Callable) -> void:
 	if not sig.is_connected(callback):
 		sig.connect(callback)
+
+
+static func _disconnect_once(sig: Signal, callback: Callable) -> void:
+	if sig.is_connected(callback):
+		sig.disconnect(callback)
+
+
+static func bind_signal_map(pairs: Array, bind: bool) -> void:
+	for pair in pairs:
+		var sig: Signal = pair[0]
+		var cb: Callable = pair[1]
+		if bind:
+			_connect_once(sig, cb)
+		else:
+			_disconnect_once(sig, cb)

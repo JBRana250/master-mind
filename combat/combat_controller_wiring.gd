@@ -68,7 +68,70 @@ static func build_active_ability_info(unit: BaseUnit) -> Dictionary:
 	var ab_id := str(entry["id"])
 	var def: Dictionary = entry["def"]
 	var cd := unit.stats_component.status.get_cooldown(ab_id)
-	return {"id": StringName(ab_id), "name": str(def.get("name", ab_id.capitalize())), "cooldown": cd, "ready": cd <= 0}
+	var base_cd := int(def.get("cooldown", 0))
+	return {"id": StringName(ab_id), "name": str(def.get("name", ab_id.capitalize())), "cooldown": cd, "base_cooldown": base_cd, "ready": cd <= 0}
+
+
+static func build_player_action_state(controller: CombatController) -> Dictionary:
+	var unit := controller.session.active_unit
+	var is_healer := unit != null and unit.stats_component != null and unit.stats_component.is_healer()
+	var can_attack := (not controller.session.legal_heals.is_empty()) if is_healer else (not controller.session.legal_captures.is_empty())
+	return {
+		"can_move": not controller.session.legal_moves.is_empty(),
+		"can_attack": can_attack,
+		"is_healer": is_healer,
+		"active_info": build_active_ability_info(unit),
+		"selected_mode": controller.session.action_mode,
+	}
+
+
+static func toggle_action_mode(controller: CombatController, mode: StringName) -> bool:
+	if controller.state_machine.current_state_name != &"PlayerTurn" or controller.session.active_unit == null:
+		return false
+	if mode == &"combined":
+		controller.turn_presenter.restore_player_selection()
+		controller.action_mode_changed.emit(&"combined")
+		return true
+	var state := build_player_action_state(controller)
+	if mode == &"move" and not bool(state["can_move"]):
+		controller.event_bridge.emit_status("No legal move tiles available.")
+		return false
+	if mode == &"attack" and not bool(state["can_attack"]):
+		controller.event_bridge.emit_status("No valid %s targets available." % ("heal" if bool(state["is_healer"]) else "attack"))
+		return false
+	if controller.session.action_mode == mode:
+		controller.turn_presenter.restore_player_selection()
+		controller.action_mode_changed.emit(&"combined")
+		return true
+	controller.session.pending_ability = &""
+	controller.session.legal_abilities.clear()
+	controller.turn_presenter.apply_action_mode_highlights(mode)
+	controller.action_mode_changed.emit(mode)
+	return true
+
+
+static func toggle_active_ability(controller: CombatController, context: CombatContext) -> bool:
+	if controller.state_machine.current_state_name != &"PlayerTurn" or controller.session.active_unit == null:
+		return false
+	var info := build_active_ability_info(controller.session.active_unit)
+	if info.is_empty() or not bool(info["ready"]):
+		return false
+	var ab_id: StringName = info["id"]
+	if controller.session.pending_ability == ab_id:
+		controller.turn_presenter.restore_player_selection()
+		controller.action_mode_changed.emit(&"combined")
+		return true
+	var tiles := AbilityTargetFinder.get_active_ability_targets(
+		controller.session.active_unit, String(ab_id), context.unit_tile(controller.session.active_unit), context.collect_units(),
+		controller.board.occupancy.is_in_bounds, controller.board.occupancy.get_unit_at, controller.board.occupancy.get_unit_tile
+	)
+	if tiles.is_empty():
+		controller.event_bridge.emit_status("No valid targets for %s." % str(info["name"]))
+		return false
+	controller.turn_presenter.show_ability_targets(ab_id, tiles)
+	controller.action_mode_changed.emit(&"active")
+	controller.event_bridge.emit_status("Select a violet tile for %s." % str(info["name"]))
+	return true
 
 
 static func dispatch_capture(

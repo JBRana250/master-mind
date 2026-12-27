@@ -13,6 +13,7 @@ var legal_captures: Array[Vector2i] = []
 var legal_heals: Array[Vector2i] = []
 var legal_abilities: Array[Vector2i] = []
 var pending_ability: StringName = &""
+var action_mode: StringName = &"combined"
 
 
 func configure_stage(stage_def: Dictionary) -> void:
@@ -52,6 +53,7 @@ func clear_turn_actions() -> void:
 	legal_heals.clear()
 	legal_abilities.clear()
 	pending_ability = &""
+	action_mode = &"combined"
 
 
 func reset() -> void:
